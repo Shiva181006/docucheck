@@ -1,0 +1,263 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const crypto = require('node:crypto');
+const mongoose = require('mongoose');
+const jwt = require('jsonwebtoken');
+
+process.env.MONGO_URI = process.env.MONGO_URI || 'mongodb://127.0.0.1:27017/docucheck_test';
+process.env.JWT_SECRET = process.env.JWT_SECRET || 'test_jwt_secret_key_for_ai_tests';
+process.env.CLIENT_ORIGIN = process.env.CLIENT_ORIGIN || 'http://localhost:5173';
+process.env.FILE_ENCRYPTION_KEY =
+  process.env.FILE_ENCRYPTION_KEY || crypto.randomBytes(32).toString('hex');
+process.env.GEMINI_API_KEY = process.env.GEMINI_API_KEY || 'mock_gemini_key_for_tests';
+process.env.GEMINI_MODEL = process.env.GEMINI_MODEL || 'gemini-2.5-flash';
+
+const { maskAadhaarNumber } = require('../utils/aadhaarMask');
+const aiService = require('../services/aiService');
+const app = require('../app');
+const User = require('../models/User');
+const Document = require('../models/Document');
+const { encryptBuffer } = require('../utils/crypto');
+const { writeEncryptedFile, deleteEncryptedFile } = require('../utils/storage');
+
+test('maskAadhaarNumber masks numbers with spaces, without spaces, hyphens, and already-masked', () => {
+  assert.equal(maskAadhaarNumber('1234 5678 9012'), 'XXXX XXXX 9012');
+  assert.equal(maskAadhaarNumber('123456789012'), 'XXXX XXXX 9012');
+  assert.equal(maskAadhaarNumber('1234-5678-9012'), 'XXXX XXXX 9012');
+  assert.equal(maskAadhaarNumber('xxxx xxxx 9012'), 'XXXX XXXX 9012');
+  assert.equal(maskAadhaarNumber(null), null);
+  assert.equal(maskAadhaarNumber('   '), null);
+});
+
+test('extractFields never sends photo or signature documents to Gemini', async (t) => {
+  aiService.clearExtractionCache();
+  const callSpy = t.mock.method(aiService, '_callGemini', async () => {
+    throw new Error('Gemini should never be called for photo or signature');
+  });
+
+  const dummyBuffer = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+
+  const photoResult = await aiService.extractFields(dummyBuffer, 'image/png', 'photo');
+  assert.equal(photoResult.applicable, false);
+  assert.match(photoResult.message, /not applicable/i);
+
+  const sigResult = await aiService.extractFields(dummyBuffer, 'image/png', 'signature');
+  assert.equal(sigResult.applicable, false);
+  assert.match(sigResult.message, /not applicable/i);
+
+  assert.equal(callSpy.mock.callCount(), 0);
+});
+
+test('extractFields retries once on invalid AI JSON and throws clean error if retry also fails', async (t) => {
+  aiService.clearExtractionCache();
+  const dummyPdf = Buffer.from('%PDF-1.4 dummy-unreadable-scan');
+
+  const failingSpy = t.mock.method(aiService, '_callGemini', async () => 'NOT_VALID_JSON');
+
+  await assert.rejects(
+    () => aiService.extractFields(dummyPdf, 'application/pdf', 'income'),
+    (err) => {
+      assert.equal(err.statusCode, 422);
+      assert.match(err.message, /could not extract valid structured fields/i);
+      return true;
+    }
+  );
+  assert.equal(failingSpy.mock.callCount(), 2);
+
+  // Also verify retry succeeds if second attempt returns valid JSON
+  failingSpy.mock.restore();
+  aiService.clearExtractionCache();
+  let attempt = 0;
+  const recoverSpy = t.mock.method(aiService, '_callGemini', async () => {
+    attempt += 1;
+    if (attempt === 1) {
+      return '{"fullName": "Broken"'; // malformed JSON on first try
+    }
+    return JSON.stringify({
+      fullName: 'Riya Verma',
+      dob: null,
+      fatherName: 'Suresh Verma',
+      motherName: null,
+      documentNumber: 'INC-2026-001',
+      issueDate: '2026-04-01',
+      address: 'Lucknow, UP',
+      issuingAuthority: 'Tehsildar',
+      confidence: 0.91,
+    });
+  });
+
+  const result = await aiService.extractFields(dummyPdf, 'application/pdf', 'income');
+  assert.equal(recoverSpy.mock.callCount(), 2);
+  assert.equal(result.applicable, true);
+  assert.equal(result.extractedFields.fullName, 'Riya Verma');
+  assert.equal(result.extractedFields.dob, null);
+});
+
+test('extractFields caches by SHA-256 + docType and masks Aadhaar before caching', async (t) => {
+  aiService.clearExtractionCache();
+  const dummyAadhaar = Buffer.from('%PDF-1.4 dummy-aadhaar-file-bytes');
+
+  const callSpy = t.mock.method(aiService, '_callGemini', async () =>
+    JSON.stringify({
+      fullName: 'Aarav Sharma',
+      dob: '2002-08-15',
+      fatherName: 'Rajesh Sharma',
+      motherName: null,
+      documentNumber: '9876 5432 1098',
+      issueDate: null,
+      address: '12 MG Road, Jaipur',
+      issuingAuthority: 'UIDAI',
+      confidence: 0.94,
+    })
+  );
+
+  const first = await aiService.extractFields(dummyAadhaar, 'application/pdf', 'aadhaar');
+  assert.equal(first.cached, false);
+  assert.equal(first.extractedFields.documentNumber, 'XXXX XXXX 1098');
+  assert.equal(callSpy.mock.callCount(), 1);
+
+  const second = await aiService.extractFields(dummyAadhaar, 'application/pdf', 'aadhaar');
+  assert.equal(second.cached, true);
+  assert.equal(second.extractedFields.documentNumber, 'XXXX XXXX 1098');
+  assert.equal(callSpy.mock.callCount(), 1); // Cache hit — no second Gemini call
+});
+
+test('User A cannot extract or edit User B document (404), and owner PATCH re-masks Aadhaar', async (t) => {
+  aiService.clearExtractionCache();
+  const userAId = new mongoose.Types.ObjectId();
+  const userBId = new mongoose.Types.ObjectId();
+  const appBId = new mongoose.Types.ObjectId();
+  const docBId = new mongoose.Types.ObjectId();
+
+  const tokenA = jwt.sign({ sub: userAId.toString() }, process.env.JWT_SECRET, {
+    expiresIn: '1h',
+  });
+  const tokenB = jwt.sign({ sub: userBId.toString() }, process.env.JWT_SECRET, {
+    expiresIn: '1h',
+  });
+
+  const dummyPdf = Buffer.from('%PDF-1.4 dummy-aadhaar-owned-by-b');
+  const { encrypted, iv, authTag } = encryptBuffer(dummyPdf);
+  const storedFileName = await writeEncryptedFile(encrypted);
+
+  const userADoc = new User({
+    _id: userAId,
+    name: 'User A',
+    email: 'a@example.com',
+    passwordHash: 'hash',
+  });
+  const userBDoc = new User({
+    _id: userBId,
+    name: 'User B',
+    email: 'b@example.com',
+    passwordHash: 'hash',
+  });
+
+  const docBRecord = new Document({
+    _id: docBId,
+    application: appBId,
+    user: userBId,
+    docType: 'aadhaar',
+    storedFileName,
+    iv,
+    authTag,
+    originalMime: 'application/pdf',
+    sizeBytes: dummyPdf.length,
+  });
+  docBRecord.save = async () => docBRecord;
+
+  t.mock.method(User, 'findById', async (id) => {
+    if (id.toString() === userAId.toString()) return userADoc;
+    if (id.toString() === userBId.toString()) return userBDoc;
+    return null;
+  });
+
+  t.mock.method(Document, 'findOne', async (filter) => {
+    const matchesId = filter._id?.toString() === docBId.toString();
+    const matchesOwner = filter.user?.toString() === userBId.toString();
+    return matchesId && matchesOwner ? docBRecord : null;
+  });
+
+  const server = app.listen(0);
+  t.after(async () => {
+    await new Promise((resolve) => server.close(resolve));
+    await deleteEncryptedFile(storedFileName);
+  });
+
+  const baseUrl = `http://127.0.0.1:${server.address().port}`;
+
+  // User A tries to extract User B's document -> 404
+  const crossExtract = await fetch(`${baseUrl}/api/documents/${docBId}/extract`, {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${tokenA}` },
+  });
+  assert.equal(crossExtract.status, 404);
+
+  // User A tries to edit User B's document fields -> 404
+  const crossPatch = await fetch(`${baseUrl}/api/documents/${docBId}/fields`, {
+    method: 'PATCH',
+    headers: {
+      Authorization: `Bearer ${tokenA}`,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({
+      extractedFields: { fullName: 'Tampered' },
+    }),
+  });
+  assert.equal(crossPatch.status, 404);
+
+  // User B extracts their own Aadhaar document -> 200, masked Aadhaar, userVerified = false
+  const geminiSpy = t.mock.method(aiService, '_callGemini', async () =>
+    JSON.stringify({
+      fullName: 'User B',
+      dob: '2001-05-10',
+      fatherName: 'Father B',
+      motherName: null,
+      documentNumber: '1111 2222 3333',
+      issueDate: null,
+      address: 'Jaipur, RJ',
+      issuingAuthority: 'UIDAI',
+      confidence: 0.89,
+    })
+  );
+
+  const ownerExtract = await fetch(`${baseUrl}/api/documents/${docBId}/extract`, {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${tokenB}` },
+  });
+  assert.equal(ownerExtract.status, 200);
+  const extractJson = await ownerExtract.json();
+  assert.equal(extractJson.applicable, true);
+  assert.equal(extractJson.document.userVerified, false);
+  assert.equal(extractJson.document.extractedFields.documentNumber, 'XXXX XXXX 3333');
+  assert.equal(geminiSpy.mock.callCount(), 1);
+
+  // User B edits their own Aadhaar document -> 200, re-masks Aadhaar, sets userVerified = true
+  const ownerPatch = await fetch(`${baseUrl}/api/documents/${docBId}/fields`, {
+    method: 'PATCH',
+    headers: {
+      Authorization: `Bearer ${tokenB}`,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({
+      extractedFields: {
+        fullName: 'User B',
+        dob: '2001-05-10',
+        documentNumber: '111122223333',
+      },
+    }),
+  });
+  assert.equal(ownerPatch.status, 200);
+  const patchJson = await ownerPatch.json();
+  assert.equal(patchJson.document.userVerified, true);
+  assert.equal(patchJson.document.extractedFields.documentNumber, 'XXXX XXXX 3333');
+});
+
+test('mapGeminiApiError returns clear model configuration message on 404 NOT_FOUND', () => {
+  const err = aiService.mapGeminiApiError({
+    status: 404,
+    message: 'models/gemini-flash-latest is not found for API version v1',
+  });
+  assert.equal(err.statusCode, 502);
+  assert.match(err.message, /GEMINI_MODEL/i);
+});

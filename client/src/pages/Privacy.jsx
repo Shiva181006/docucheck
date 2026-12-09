@@ -1,0 +1,240 @@
+import { useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import { deleteAllMyData } from '../api/applications';
+import Navbar from '../components/Navbar';
+import { getApiErrorMessage, useAuth } from '../context/AuthContext';
+import { useToast } from '../context/ToastContext';
+
+export default function Privacy() {
+  const { isAuthenticated, logout } = useAuth();
+  const { showSuccess, showError } = useToast();
+  const navigate = useNavigate();
+
+  const [password, setPassword] = useState('');
+  const [deleteAccount, setDeleteAccount] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+  const [error, setError] = useState('');
+  const [successMsg, setSuccessMsg] = useState('');
+
+  const handleDeleteAllData = async (e) => {
+    e.preventDefault();
+    setError('');
+    setSuccessMsg('');
+
+    if (!password) {
+      setError('Please enter your account password to confirm.');
+      return;
+    }
+
+    const confirmed = window.confirm(
+      deleteAccount
+        ? 'Permanently delete ALL your applications, documents, reports, encrypted files, AND your account? This cannot be undone.'
+        : 'Permanently delete ALL your applications, documents, reports, and encrypted files? This cannot be undone.'
+    );
+    if (!confirmed) return;
+
+    setDeleting(true);
+    try {
+      const res = await deleteAllMyData({ password, deleteAccount });
+      setPassword('');
+      showSuccess(res.message);
+      setSuccessMsg(res.message);
+
+      if (res.deleted?.accountDeleted) {
+        logout();
+        navigate('/login', { replace: true });
+      }
+    } catch (err) {
+      const msg = getApiErrorMessage(err, 'Failed to delete your data.');
+      setError(msg);
+      showError(msg);
+    } finally {
+      setDeleting(false);
+    }
+  };
+
+  return (
+    <div className="min-h-screen bg-slate-50">
+      {isAuthenticated ? (
+        <Navbar />
+      ) : (
+        <header className="bg-white border-b border-slate-200">
+          <div className="max-w-4xl mx-auto px-4 sm:px-6 py-4 flex items-center justify-between">
+            <Link to="/login" className="text-lg font-bold text-slate-900">
+              DocuCheck
+            </Link>
+            <Link to="/login" className="text-sm font-semibold text-indigo-600 hover:text-indigo-500">
+              Sign in
+            </Link>
+          </div>
+        </header>
+      )}
+
+      <main className="max-w-4xl mx-auto px-4 sm:px-6 py-8 space-y-6">
+        <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-8">
+          <p className="text-xs font-semibold uppercase tracking-wider text-indigo-600">
+            Privacy &amp; Data Handling
+          </p>
+          <h1 className="mt-1 text-2xl font-bold text-slate-900">
+            How DocuCheck Protects Your Documents
+          </h1>
+          <p className="mt-2 text-sm text-slate-600">
+            DocuCheck is designed with strict data minimization, encryption at rest, and short
+            automatic retention. Please use <strong>dummy/sample documents only</strong> when testing
+            this demo application.
+          </p>
+
+          <div className="mt-6 grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="rounded-xl border border-slate-200 bg-slate-50 p-4">
+              <h2 className="text-sm font-semibold text-slate-900">1. What Is Stored</h2>
+              <ul className="mt-2 space-y-1.5 text-xs text-slate-600 list-disc list-inside">
+                <li>
+                  Uploaded files are encrypted at rest with <strong>AES-256-GCM</strong> (random
+                  12-byte IV per file) under random UUID filenames—original filenames are never
+                  saved.
+                </li>
+                <li>
+                  Aadhaar numbers are masked to the last 4 digits (<code>XXXX XXXX 1234</code>)
+                  before saving or caching.
+                </li>
+                <li>Only the latest 5 verification reports are retained per application.</li>
+                <li>
+                  Resized photos, affidavit drafts, and checklist PDFs are processed strictly in
+                  memory and streamed without saving to disk.
+                </li>
+              </ul>
+            </div>
+
+            <div className="rounded-xl border border-slate-200 bg-slate-50 p-4">
+              <h2 className="text-sm font-semibold text-slate-900">2. Retention Period</h2>
+              <ul className="mt-2 space-y-1.5 text-xs text-slate-600 list-disc list-inside">
+                <li>
+                  An automated hourly cleanup job permanently deletes encrypted files, document
+                  records, and verification reports older than the configured retention period
+                  (default <strong>24 hours</strong>).
+                </li>
+                <li>
+                  Encrypted files on disk are deleted before their database records so no orphaned
+                  files remain.
+                </li>
+                <li>
+                  You can also erase all of your stored data immediately at any time using the
+                  controls below.
+                </li>
+              </ul>
+            </div>
+
+            <div className="rounded-xl border border-slate-200 bg-slate-50 p-4">
+              <h2 className="text-sm font-semibold text-slate-900">
+                3. What Is Sent to Google Gemini
+              </h2>
+              <ul className="mt-2 space-y-1.5 text-xs text-slate-600 list-disc list-inside">
+                <li>
+                  <strong>Extraction:</strong> When you click <em>Extract details</em>, the
+                  decrypted image or PDF is sent inline to Gemini solely to extract structured JSON
+                  fields. Photo and signature uploads are never sent to Gemini.
+                </li>
+                <li>
+                  <strong>Explanations:</strong> When generating English/Hindi fix guidance,{' '}
+                  <strong>only</strong> non-personal issue metadata (issue code, field name,
+                  severity, and document types) is sent—never names, dates of birth, or numbers.
+                </li>
+              </ul>
+            </div>
+
+            <div className="rounded-xl border border-amber-200 bg-amber-50 p-4">
+              <h2 className="text-sm font-semibold text-amber-900">
+                4. Free-Tier AI Data-Use Caveat
+              </h2>
+              <p className="mt-2 text-xs text-amber-900 leading-relaxed">
+                When running on a <strong>Google Gemini API free-tier key</strong>, Google&apos;s
+                free-tier API terms may allow submitted prompts and images to be logged or used for
+                product improvement/human review. For that reason,{' '}
+                <strong>never upload real government IDs or personal documents</strong> on a
+                free-tier key—use generated dummy documents only.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        {isAuthenticated ? (
+          <div className="bg-white rounded-2xl border border-red-200 shadow-sm p-6 sm:p-8">
+            <h2 className="text-lg font-bold text-red-900">Delete All My Data</h2>
+            <p className="mt-1 text-sm text-slate-600">
+              Immediately erase all of your applications, documents, reports, and encrypted files
+              from DocuCheck. Password confirmation is required.
+            </p>
+
+            {error && (
+              <div
+                role="alert"
+                className="mt-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-xs text-red-700"
+              >
+                {error}
+              </div>
+            )}
+
+            {successMsg && (
+              <div
+                role="status"
+                className="mt-4 rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs text-emerald-800"
+              >
+                {successMsg}
+              </div>
+            )}
+
+            <form onSubmit={handleDeleteAllData} className="mt-5 space-y-4 max-w-md" noValidate>
+              <div>
+                <label
+                  htmlFor="delete-password"
+                  className="block text-xs font-semibold text-slate-700 mb-1"
+                >
+                  Confirm your password
+                </label>
+                <input
+                  id="delete-password"
+                  type="password"
+                  required
+                  value={password}
+                  onChange={(e) => {
+                    setPassword(e.target.value);
+                    if (error) setError('');
+                  }}
+                  placeholder="Enter your password"
+                  className="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 focus:border-red-500 focus:outline-none focus:ring-2 focus:ring-red-500/20"
+                />
+              </div>
+
+              <label className="flex items-start gap-2.5 text-xs text-slate-700 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={deleteAccount}
+                  onChange={(e) => setDeleteAccount(e.target.checked)}
+                  className="mt-0.5 rounded border-slate-300 text-red-600 focus:ring-red-500"
+                />
+                <span>
+                  Also permanently delete my user account (you will be signed out immediately).
+                </span>
+              </label>
+
+              <button
+                type="submit"
+                disabled={deleting}
+                className="rounded-lg bg-red-600 px-4 py-2.5 text-xs font-semibold text-white shadow-sm hover:bg-red-700 disabled:opacity-60 cursor-pointer"
+              >
+                {deleting ? 'Deleting all data...' : 'Delete All My Data'}
+              </button>
+            </form>
+          </div>
+        ) : (
+          <div className="bg-white rounded-2xl border border-slate-200 p-6 text-sm text-slate-600">
+            <Link to="/login" className="font-semibold text-indigo-600 hover:text-indigo-500">
+              Sign in
+            </Link>{' '}
+            to manage your applications or immediately delete all your stored data.
+          </div>
+        )}
+      </main>
+    </div>
+  );
+}
