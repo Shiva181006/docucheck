@@ -11,10 +11,12 @@ export default function ProtectedRoute({ children }) {
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-slate-50">
+      <div className="min-h-screen flex items-center justify-center bg-[var(--bg-paper)]">
         <div className="flex flex-col items-center gap-3">
-          <div className="h-8 w-8 animate-spin rounded-full border-4 border-indigo-600 border-t-transparent" />
-          <p className="text-sm font-medium text-slate-600">Verifying your session...</p>
+          <div className="h-8 w-8 animate-spin rounded-full border-4 border-[var(--brand-teal)] border-t-transparent" />
+          <p className="text-sm font-medium text-[var(--ink-secondary)]">
+            Verifying your session...
+          </p>
         </div>
       </div>
     );

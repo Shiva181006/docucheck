@@ -1,12 +1,15 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { ArrowLeft, Moon, Stamp, Sun } from 'lucide-react';
 import { deleteAllMyData } from '../api/applications';
 import Navbar from '../components/Navbar';
 import { getApiErrorMessage, useAuth } from '../context/AuthContext';
+import { useTheme } from '../context/ThemeContext';
 import { useToast } from '../context/ToastContext';
 
 export default function Privacy() {
   const { isAuthenticated, logout } = useAuth();
+  const { isDark, toggleTheme } = useTheme();
   const { showSuccess, showError } = useToast();
   const navigate = useNavigate();
 
@@ -54,40 +57,66 @@ export default function Privacy() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50">
+    <div className="min-h-screen bg-[var(--bg-paper)] text-[var(--ink-primary)]">
       {isAuthenticated ? (
         <Navbar />
       ) : (
-        <header className="bg-white border-b border-slate-200">
-          <div className="max-w-4xl mx-auto px-4 sm:px-6 py-4 flex items-center justify-between">
-            <Link to="/login" className="text-lg font-bold text-slate-900">
-              DocuCheck
+        <header className="sticky top-0 z-20 border-b border-[var(--border-paper)] bg-[var(--bg-card)]/95 backdrop-blur-md">
+          <div className="max-w-4xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+            <Link to="/" className="flex items-center gap-2.5 min-h-[44px]">
+              <span className="h-8 w-8 rounded-full border-2 border-[var(--brand-teal)] bg-[var(--brand-teal-soft)] text-[var(--brand-teal)] flex items-center justify-center">
+                <Stamp className="h-4 w-4" aria-hidden="true" />
+              </span>
+              <span className="font-display text-lg font-bold">DocuCheck</span>
             </Link>
-            <Link to="/login" className="text-sm font-semibold text-indigo-600 hover:text-indigo-500">
-              Sign in
-            </Link>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={toggleTheme}
+                aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
+                className="min-h-[44px] min-w-[44px] rounded-xl border border-[var(--border-paper)] bg-[var(--bg-paper)] flex items-center justify-center cursor-pointer"
+              >
+                {isDark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+              </button>
+              <Link
+                to="/login"
+                className="min-h-[44px] inline-flex items-center rounded-xl bg-[var(--brand-teal)] px-4 text-xs font-semibold text-white dark:text-slate-950"
+              >
+                Sign in
+              </Link>
+            </div>
           </div>
         </header>
       )}
 
       <main className="max-w-4xl mx-auto px-4 sm:px-6 py-8 space-y-6">
-        <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-8">
-          <p className="text-xs font-semibold uppercase tracking-wider text-indigo-600">
+        {!isAuthenticated && (
+          <Link
+            to="/"
+            className="min-h-[44px] inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--brand-teal)] hover:underline"
+          >
+            <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+            Back to home
+          </Link>
+        )}
+
+        <div className="bg-[var(--bg-card)] rounded-2xl border border-[var(--border-paper)] shadow-xs p-6 sm:p-8">
+          <p className="text-xs font-bold uppercase tracking-wider text-[var(--brand-teal)]">
             Privacy &amp; Data Handling
           </p>
-          <h1 className="mt-1 text-2xl font-bold text-slate-900">
+          <h1 className="mt-1 font-display text-2xl font-bold">
             How DocuCheck Protects Your Documents
           </h1>
-          <p className="mt-2 text-sm text-slate-600">
+          <p className="mt-2 text-sm text-[var(--ink-secondary)]">
             DocuCheck is designed with strict data minimization, encryption at rest, and short
             automatic retention. Please use <strong>dummy/sample documents only</strong> when testing
             this demo application.
           </p>
 
           <div className="mt-6 grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div className="rounded-xl border border-slate-200 bg-slate-50 p-4">
-              <h2 className="text-sm font-semibold text-slate-900">1. What Is Stored</h2>
-              <ul className="mt-2 space-y-1.5 text-xs text-slate-600 list-disc list-inside">
+            <div className="rounded-xl border border-[var(--border-paper)] bg-[var(--bg-paper)] p-4">
+              <h2 className="text-sm font-bold">1. What Is Stored</h2>
+              <ul className="mt-2 space-y-1.5 text-xs text-[var(--ink-secondary)] list-disc list-inside">
                 <li>
                   Uploaded files are encrypted at rest with <strong>AES-256-GCM</strong> (random
                   12-byte IV per file) under random UUID filenames—original filenames are never
@@ -105,9 +134,9 @@ export default function Privacy() {
               </ul>
             </div>
 
-            <div className="rounded-xl border border-slate-200 bg-slate-50 p-4">
-              <h2 className="text-sm font-semibold text-slate-900">2. Retention Period</h2>
-              <ul className="mt-2 space-y-1.5 text-xs text-slate-600 list-disc list-inside">
+            <div className="rounded-xl border border-[var(--border-paper)] bg-[var(--bg-paper)] p-4">
+              <h2 className="text-sm font-bold">2. Retention Period</h2>
+              <ul className="mt-2 space-y-1.5 text-xs text-[var(--ink-secondary)] list-disc list-inside">
                 <li>
                   An automated hourly cleanup job permanently deletes encrypted files, document
                   records, and verification reports older than the configured retention period
@@ -124,11 +153,9 @@ export default function Privacy() {
               </ul>
             </div>
 
-            <div className="rounded-xl border border-slate-200 bg-slate-50 p-4">
-              <h2 className="text-sm font-semibold text-slate-900">
-                3. What Is Sent to Google Gemini
-              </h2>
-              <ul className="mt-2 space-y-1.5 text-xs text-slate-600 list-disc list-inside">
+            <div className="rounded-xl border border-[var(--border-paper)] bg-[var(--bg-paper)] p-4">
+              <h2 className="text-sm font-bold">3. What Is Sent to Google Gemini</h2>
+              <ul className="mt-2 space-y-1.5 text-xs text-[var(--ink-secondary)] list-disc list-inside">
                 <li>
                   <strong>Extraction:</strong> When you click <em>Extract details</em>, the
                   decrypted image or PDF is sent inline to Gemini solely to extract structured JSON
@@ -142,11 +169,11 @@ export default function Privacy() {
               </ul>
             </div>
 
-            <div className="rounded-xl border border-amber-200 bg-amber-50 p-4">
-              <h2 className="text-sm font-semibold text-amber-900">
+            <div className="rounded-xl border border-amber-300 dark:border-amber-800 bg-amber-50 dark:bg-amber-950/60 p-4">
+              <h2 className="text-sm font-bold text-amber-900 dark:text-amber-200">
                 4. Free-Tier AI Data-Use Caveat
               </h2>
-              <p className="mt-2 text-xs text-amber-900 leading-relaxed">
+              <p className="mt-2 text-xs text-amber-900 dark:text-amber-200 leading-relaxed">
                 When running on a <strong>Google Gemini API free-tier key</strong>, Google&apos;s
                 free-tier API terms may allow submitted prompts and images to be logged or used for
                 product improvement/human review. For that reason,{' '}
@@ -158,9 +185,11 @@ export default function Privacy() {
         </div>
 
         {isAuthenticated ? (
-          <div className="bg-white rounded-2xl border border-red-200 shadow-sm p-6 sm:p-8">
-            <h2 className="text-lg font-bold text-red-900">Delete All My Data</h2>
-            <p className="mt-1 text-sm text-slate-600">
+          <div className="bg-[var(--bg-card)] rounded-2xl border border-red-300 dark:border-red-900 shadow-xs p-6 sm:p-8">
+            <h2 className="font-display text-lg font-bold text-[var(--stamp-red)]">
+              Delete All My Data
+            </h2>
+            <p className="mt-1 text-sm text-[var(--ink-secondary)]">
               Immediately erase all of your applications, documents, reports, and encrypted files
               from DocuCheck. Password confirmation is required.
             </p>
@@ -168,7 +197,7 @@ export default function Privacy() {
             {error && (
               <div
                 role="alert"
-                className="mt-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-xs text-red-700"
+                className="mt-4 rounded-xl border border-red-300 dark:border-red-800 bg-[var(--stamp-red-soft)] px-4 py-3 text-xs text-[var(--stamp-red)]"
               >
                 {error}
               </div>
@@ -177,7 +206,7 @@ export default function Privacy() {
             {successMsg && (
               <div
                 role="status"
-                className="mt-4 rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs text-emerald-800"
+                className="mt-4 rounded-xl border border-emerald-300 dark:border-emerald-800 bg-emerald-50 dark:bg-emerald-950/60 px-4 py-3 text-xs text-emerald-900 dark:text-emerald-200"
               >
                 {successMsg}
               </div>
@@ -187,7 +216,7 @@ export default function Privacy() {
               <div>
                 <label
                   htmlFor="delete-password"
-                  className="block text-xs font-semibold text-slate-700 mb-1"
+                  className="block text-xs font-semibold text-[var(--ink-secondary)] mb-1.5"
                 >
                   Confirm your password
                 </label>
@@ -201,16 +230,16 @@ export default function Privacy() {
                     if (error) setError('');
                   }}
                   placeholder="Enter your password"
-                  className="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 focus:border-red-500 focus:outline-none focus:ring-2 focus:ring-red-500/20"
+                  className="min-h-[44px] w-full rounded-xl border border-[var(--border-paper)] bg-[var(--bg-paper)] px-3.5 py-2.5 text-sm text-[var(--ink-primary)]"
                 />
               </div>
 
-              <label className="flex items-start gap-2.5 text-xs text-slate-700 cursor-pointer">
+              <label className="flex items-start gap-2.5 text-xs text-[var(--ink-secondary)] cursor-pointer min-h-[44px] py-1">
                 <input
                   type="checkbox"
                   checked={deleteAccount}
                   onChange={(e) => setDeleteAccount(e.target.checked)}
-                  className="mt-0.5 rounded border-slate-300 text-red-600 focus:ring-red-500"
+                  className="mt-0.5 h-4 w-4 rounded border-[var(--border-paper)]"
                 />
                 <span>
                   Also permanently delete my user account (you will be signed out immediately).
@@ -220,15 +249,15 @@ export default function Privacy() {
               <button
                 type="submit"
                 disabled={deleting}
-                className="rounded-lg bg-red-600 px-4 py-2.5 text-xs font-semibold text-white shadow-sm hover:bg-red-700 disabled:opacity-60 cursor-pointer"
+                className="min-h-[44px] rounded-xl bg-[var(--stamp-red)] px-4 py-2.5 text-xs font-semibold text-white shadow-sm hover:opacity-90 disabled:opacity-60 cursor-pointer"
               >
                 {deleting ? 'Deleting all data...' : 'Delete All My Data'}
               </button>
             </form>
           </div>
         ) : (
-          <div className="bg-white rounded-2xl border border-slate-200 p-6 text-sm text-slate-600">
-            <Link to="/login" className="font-semibold text-indigo-600 hover:text-indigo-500">
+          <div className="bg-[var(--bg-card)] rounded-2xl border border-[var(--border-paper)] p-6 text-sm text-[var(--ink-secondary)]">
+            <Link to="/login" className="font-semibold text-[var(--brand-teal)] hover:underline">
               Sign in
             </Link>{' '}
             to manage your applications or immediately delete all your stored data.

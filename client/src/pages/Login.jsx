@@ -1,14 +1,17 @@
 import { useState } from 'react';
+import { Eye, EyeOff, Info } from 'lucide-react';
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
+import AuthShell from '../components/AuthShell';
 import { getApiErrorMessage, useAuth } from '../context/AuthContext';
 
 export default function Login() {
   const { login, isAuthenticated, loading: authLoading } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
-  const redirectTo = location.state?.from?.pathname || '/dashboard';
+  const redirectTo = location.state?.from?.pathname || '/applications';
 
   const [form, setForm] = useState({ email: '', password: '' });
+  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
 
@@ -43,85 +46,110 @@ export default function Login() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center px-4 py-12 bg-slate-50">
-      <div className="w-full max-w-md bg-white rounded-2xl shadow-sm border border-slate-200 p-8">
-        <div className="mb-6 text-center">
-          <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-700 mb-3">
-            DocuCheck
-          </span>
-          <h1 className="text-2xl font-bold text-slate-900">Sign in to your account</h1>
-          <p className="mt-1 text-sm text-slate-600">
-            Verify documents before submitting government applications
+    <AuthShell>
+      <div className="mb-6">
+        <h1 className="font-display text-2xl font-bold text-[var(--ink-primary)]">
+          Sign in to DocuCheck
+        </h1>
+        <p className="mt-1 text-sm text-[var(--ink-secondary)]">
+          Verify your application documents before submission
+        </p>
+      </div>
+
+      {/* Seeded demo account hint (email only; password is never auto-filled) */}
+      <div className="mb-5 rounded-2xl border border-[var(--border-paper)] bg-[var(--bg-subtle)] px-4 py-3 text-xs text-[var(--ink-secondary)] flex items-start gap-2.5">
+        <Info className="h-4 w-4 text-[var(--brand-teal)] shrink-0 mt-0.5" aria-hidden="true" />
+        <div>
+          <p className="font-semibold text-[var(--ink-primary)]">Try the demo account</p>
+          <p className="mt-0.5">
+            Seeded demo email:{' '}
+            <code className="font-mono text-[var(--brand-teal)]">demo@docucheck.example</code>
           </p>
+          <button
+            type="button"
+            onClick={() => setForm((prev) => ({ ...prev, email: 'demo@docucheck.example' }))}
+            className="mt-1.5 text-xs font-semibold text-[var(--brand-teal)] underline cursor-pointer"
+          >
+            Fill demo email
+          </button>
+        </div>
+      </div>
+
+      {error && (
+        <div
+          role="alert"
+          className="mb-5 rounded-xl border border-red-300 dark:border-red-800 bg-[var(--stamp-red-soft)] px-4 py-3 text-sm text-[var(--stamp-red)]"
+        >
+          {error}
+        </div>
+      )}
+
+      <form onSubmit={handleSubmit} className="space-y-4" noValidate>
+        <div>
+          <label
+            htmlFor="email"
+            className="block text-xs font-semibold text-[var(--ink-secondary)] mb-1.5"
+          >
+            Email address
+          </label>
+          <input
+            id="email"
+            name="email"
+            type="email"
+            autoComplete="email"
+            required
+            value={form.email}
+            onChange={handleChange}
+            placeholder="you@example.com"
+            className="min-h-[44px] w-full rounded-xl border border-[var(--border-paper)] bg-[var(--bg-paper)] px-3.5 py-2.5 text-sm text-[var(--ink-primary)] placeholder:text-[var(--ink-secondary)]/60"
+          />
         </div>
 
-        {error && (
-          <div
-            role="alert"
-            className="mb-5 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
+        <div>
+          <label
+            htmlFor="password"
+            className="block text-xs font-semibold text-[var(--ink-secondary)] mb-1.5"
           >
-            {error}
-          </div>
-        )}
-
-        <form onSubmit={handleSubmit} className="space-y-4" noValidate>
-          <div>
-            <label htmlFor="email" className="block text-sm font-medium text-slate-700 mb-1">
-              Email address
-            </label>
-            <input
-              id="email"
-              name="email"
-              type="email"
-              autoComplete="email"
-              required
-              value={form.email}
-              onChange={handleChange}
-              placeholder="you@example.com"
-              className="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
-            />
-          </div>
-
-          <div>
-            <label htmlFor="password" className="block text-sm font-medium text-slate-700 mb-1">
-              Password
-            </label>
+            Password
+          </label>
+          <div className="relative">
             <input
               id="password"
               name="password"
-              type="password"
+              type={showPassword ? 'text' : 'password'}
               autoComplete="current-password"
               required
               value={form.password}
               onChange={handleChange}
               placeholder="Enter your password"
-              className="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+              className="min-h-[44px] w-full rounded-xl border border-[var(--border-paper)] bg-[var(--bg-paper)] pl-3.5 pr-12 py-2.5 text-sm text-[var(--ink-primary)] placeholder:text-[var(--ink-secondary)]/60"
             />
+            <button
+              type="button"
+              onClick={() => setShowPassword((prev) => !prev)}
+              aria-label={showPassword ? 'Hide password' : 'Show password'}
+              className="absolute right-1 top-1/2 -translate-y-1/2 min-h-[40px] min-w-[40px] flex items-center justify-center rounded-lg text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] cursor-pointer"
+            >
+              {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+            </button>
           </div>
+        </div>
 
-          <button
-            type="submit"
-            disabled={submitting}
-            className="w-full rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 disabled:opacity-60 disabled:cursor-not-allowed transition-colors cursor-pointer"
-          >
-            {submitting ? 'Signing in...' : 'Sign in'}
-          </button>
-        </form>
+        <button
+          type="submit"
+          disabled={submitting}
+          className="min-h-[44px] w-full rounded-xl bg-[var(--brand-teal)] px-4 py-2.5 text-sm font-semibold text-white dark:text-slate-950 shadow-sm hover:bg-[var(--brand-teal-hover)] disabled:opacity-60 transition-colors cursor-pointer"
+        >
+          {submitting ? 'Signing in...' : 'Sign in'}
+        </button>
+      </form>
 
-        <p className="mt-6 text-center text-sm text-slate-600">
-          Don&apos;t have an account?{' '}
-          <Link to="/register" className="font-semibold text-indigo-600 hover:text-indigo-500">
-            Create one
-          </Link>
-        </p>
-
-        <p className="mt-3 text-center text-xs text-slate-500">
-          Dummy documents only &middot;{' '}
-          <Link to="/privacy" className="underline hover:text-slate-700">
-            Privacy &amp; Data Policy
-          </Link>
-        </p>
-      </div>
-    </div>
+      <p className="mt-6 text-center text-sm text-[var(--ink-secondary)]">
+        Don&apos;t have an account?{' '}
+        <Link to="/register" className="font-semibold text-[var(--brand-teal)] hover:underline">
+          Create one
+        </Link>
+      </p>
+    </AuthShell>
   );
 }

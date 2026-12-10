@@ -221,26 +221,28 @@ export default function DocumentUploadCard({
   const busy = uploading || deleting || extracting || loadingFile || validatingSpec || resizing;
 
   return (
-    <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm flex flex-col justify-between">
+    <div className="rounded-2xl border border-[var(--border-paper)] bg-[var(--bg-card)] p-5 shadow-xs flex flex-col justify-between">
       <div>
         <div className="flex items-start justify-between gap-2">
           <div>
-            <h3 className="text-sm font-semibold text-slate-900">{meta.label}</h3>
-            <p className="text-xs text-slate-500 mt-0.5">{meta.hint}</p>
+            <h3 className="font-display text-sm font-bold text-[var(--ink-primary)]">
+              {meta.label}
+            </h3>
+            <p className="text-xs text-[var(--ink-secondary)] mt-0.5">{meta.hint}</p>
           </div>
 
           <div className="flex flex-wrap items-center justify-end gap-1.5">
             {document?.userVerified && (
-              <span className="inline-flex items-center rounded-full bg-emerald-600 px-2.5 py-0.5 text-xs font-semibold text-white">
+              <span className="inline-flex items-center rounded-full bg-[var(--brand-teal)] px-2.5 py-0.5 text-xs font-semibold text-white dark:text-slate-950">
                 Verified
               </span>
             )}
             {document ? (
-              <span className="inline-flex items-center rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-medium text-emerald-700 border border-emerald-200">
+              <span className="inline-flex items-center rounded-full bg-[var(--brand-teal-soft)] px-2.5 py-0.5 text-xs font-semibold text-[var(--brand-teal)]">
                 Uploaded
               </span>
             ) : (
-              <span className="inline-flex items-center rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-medium text-slate-600">
+              <span className="inline-flex items-center rounded-full bg-[var(--bg-subtle)] px-2.5 py-0.5 text-xs font-medium text-[var(--ink-secondary)]">
                 Pending
               </span>
             )}
@@ -267,10 +269,10 @@ export default function DocumentUploadCard({
               inputRef.current?.click();
             }
           }}
-          className={`mt-4 rounded-lg border-2 border-dashed p-4 text-center transition-colors cursor-pointer ${
+          className={`mt-4 rounded-xl border-2 border-dashed p-4 text-center transition-colors cursor-pointer ${
             dragging
-              ? 'border-indigo-500 bg-indigo-50/70'
-              : 'border-slate-300 hover:border-indigo-400 hover:bg-slate-50'
+              ? 'border-[var(--brand-teal)] bg-[var(--brand-teal-soft)]'
+              : 'border-[var(--border-paper)] hover:border-[var(--brand-teal)] hover:bg-[var(--bg-subtle)]/50'
           } ${uploading ? 'opacity-60 cursor-wait' : ''}`}
         >
           <input
@@ -282,54 +284,54 @@ export default function DocumentUploadCard({
           />
 
           {uploading ? (
-            <div className="flex items-center justify-center gap-2 py-1 text-xs font-medium text-indigo-700">
-              <span className="h-4 w-4 animate-spin rounded-full border-2 border-indigo-600 border-t-transparent" />
+            <div className="flex items-center justify-center gap-2 py-1 text-xs font-semibold text-[var(--brand-teal)]">
+              <span className="h-4 w-4 animate-spin rounded-full border-2 border-[var(--brand-teal)] border-t-transparent" />
               Encrypting &amp; uploading...
             </div>
           ) : document ? (
-            <div className="text-xs text-slate-600">
-              <p className="font-medium text-slate-800">
+            <div className="text-xs text-[var(--ink-secondary)]">
+              <p className="font-semibold text-[var(--ink-primary)]">
                 Drop a new file or click to replace
               </p>
-              <p className="mt-1 text-slate-500">
+              <p className="mt-1">
                 {getMimeBadge(document.originalMime)} &middot; {formatBytes(document.sizeBytes)}{' '}
                 &middot; Encrypted at rest
               </p>
             </div>
           ) : (
-            <div className="text-xs text-slate-600">
-              <p className="font-medium text-indigo-600">Click to upload or drag &amp; drop</p>
-              <p className="mt-1 text-slate-500">JPG, PNG, or PDF up to 5 MB</p>
+            <div className="text-xs text-[var(--ink-secondary)]">
+              <p className="font-semibold text-[var(--brand-teal)]">
+                Click to upload or drag &amp; drop
+              </p>
+              <p className="mt-1">JPG, PNG, or PDF up to 5 MB</p>
             </div>
           )}
         </div>
 
         {/* Summary preview of extracted/verified fields */}
         {hasExtractedData && (
-          <div className="mt-3 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-700 space-y-1">
-            <div className="flex items-center justify-between">
-              <span className="font-semibold text-slate-800">
+          <div className="mt-3 rounded-xl border border-[var(--border-paper)] bg-[var(--bg-paper)] px-3 py-2 text-xs text-[var(--ink-secondary)] space-y-1">
+            <div className="flex items-center justify-between gap-2">
+              <span className="font-semibold text-[var(--ink-primary)]">
                 {document.extractedFields.fullName || 'Name not extracted'}
               </span>
               {typeof document.confidence === 'number' && (
-                <span className="text-[11px] text-slate-500">
+                <span className="text-[11px]">
                   {Math.round(document.confidence * 100)}% AI conf.
                 </span>
               )}
             </div>
             {document.extractedFields.dob && (
-              <p className="text-[11px] text-slate-600">DOB: {document.extractedFields.dob}</p>
+              <p className="text-[11px]">DOB: {document.extractedFields.dob}</p>
             )}
             {document.extractedFields.documentNumber && (
-              <p className="text-[11px] text-slate-600">
-                No: {document.extractedFields.documentNumber}
-              </p>
+              <p className="text-[11px]">No: {document.extractedFields.documentNumber}</p>
             )}
           </div>
         )}
 
         {infoMessage && (
-          <div className="mt-3 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-600">
+          <div className="mt-3 rounded-xl border border-[var(--border-paper)] bg-[var(--bg-subtle)] px-3 py-2 text-xs text-[var(--ink-secondary)]">
             {infoMessage}
           </div>
         )}
@@ -337,7 +339,7 @@ export default function DocumentUploadCard({
         {error && (
           <div
             role="alert"
-            className="mt-3 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700"
+            className="mt-3 rounded-xl border border-red-300 dark:border-red-800 bg-[var(--stamp-red-soft)] px-3 py-2 text-xs text-[var(--stamp-red)]"
           >
             {error}
           </div>
@@ -345,14 +347,13 @@ export default function DocumentUploadCard({
       </div>
 
       {document && (
-        <div className="mt-4 pt-3 border-t border-slate-100 space-y-2.5">
-          {/* AI Extraction & Review actions (for text documents) OR Photo/Signature Spec Tools */}
+        <div className="mt-4 pt-3 border-t border-[var(--border-paper)] space-y-2.5">
           {isNonExtractable ? (
-            <div className="space-y-2 rounded-lg border border-slate-200 bg-slate-50 p-2.5">
+            <div className="space-y-2 rounded-xl border border-[var(--border-paper)] bg-[var(--bg-paper)] p-3">
               <div className="flex items-center justify-between gap-2">
                 <label
                   htmlFor={`spec-profile-${meta.docType}`}
-                  className="text-[11px] font-semibold text-slate-700"
+                  className="text-[11px] font-semibold text-[var(--ink-secondary)]"
                 >
                   Portal spec (Example)
                 </label>
@@ -364,7 +365,7 @@ export default function DocumentUploadCard({
                     setSpecProfile(e.target.value);
                     setSpecResult(null);
                   }}
-                  className="rounded border border-slate-300 bg-white px-2 py-1 text-[11px] text-slate-800"
+                  className="min-h-[36px] rounded-lg border border-[var(--border-paper)] bg-[var(--bg-card)] px-2 py-1 text-[11px] text-[var(--ink-primary)]"
                 >
                   {APPLICATION_TYPE_OPTIONS.map((opt) => (
                     <option key={opt.value} value={opt.value}>
@@ -379,7 +380,7 @@ export default function DocumentUploadCard({
                   type="button"
                   disabled={busy}
                   onClick={handleValidateSpecClick}
-                  className="flex-1 rounded-lg border border-indigo-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-indigo-700 hover:bg-indigo-50 disabled:opacity-50 cursor-pointer"
+                  className="min-h-[44px] flex-1 rounded-xl border border-[var(--border-paper)] bg-[var(--bg-card)] px-2.5 text-xs font-semibold text-[var(--brand-teal)] hover:border-[var(--brand-teal)] disabled:opacity-50 cursor-pointer"
                 >
                   {validatingSpec ? 'Checking...' : 'Check spec'}
                 </button>
@@ -387,7 +388,7 @@ export default function DocumentUploadCard({
                   type="button"
                   disabled={busy}
                   onClick={handleResizeDownloadClick}
-                  className="flex-1 rounded-lg bg-indigo-600 px-2.5 py-1.5 text-xs font-semibold text-white hover:bg-indigo-700 disabled:opacity-50 cursor-pointer"
+                  className="min-h-[44px] flex-1 rounded-xl bg-[var(--brand-teal)] px-2.5 text-xs font-semibold text-white dark:text-slate-950 hover:bg-[var(--brand-teal-hover)] disabled:opacity-50 cursor-pointer"
                 >
                   {resizing ? 'Resizing...' : 'Resize to fit'}
                 </button>
@@ -396,14 +397,14 @@ export default function DocumentUploadCard({
               {specResult && (
                 <div className="space-y-1.5 pt-1 text-[11px]">
                   <div className="flex items-center justify-between">
-                    <span className="font-semibold text-slate-800">
+                    <span className="font-semibold text-[var(--ink-primary)]">
                       {specResult.valid ? 'Fits example spec' : 'Does not fit spec'}
                     </span>
                     <span
                       className={`rounded-full px-2 py-0.5 font-semibold ${
                         specResult.valid
-                          ? 'bg-emerald-100 text-emerald-800'
-                          : 'bg-red-100 text-red-800'
+                          ? 'bg-emerald-100 text-emerald-900 dark:bg-emerald-950 dark:text-emerald-300'
+                          : 'bg-[var(--stamp-red-soft)] text-[var(--stamp-red)]'
                       }`}
                     >
                       {specResult.valid ? 'PASS' : 'FAIL'}
@@ -411,19 +412,23 @@ export default function DocumentUploadCard({
                   </div>
                   {specResult.checks.map((chk) => (
                     <div key={chk.key} className="flex items-center justify-between gap-2">
-                      <span className="text-slate-600">
-                        {chk.label}: <strong>{chk.actual}</strong> (need {chk.expected})
+                      <span className="text-[var(--ink-secondary)]">
+                        {chk.label}:{' '}
+                        <strong className="text-[var(--ink-primary)]">{chk.actual}</strong> (need{' '}
+                        {chk.expected})
                       </span>
                       <span
                         className={`font-semibold ${
-                          chk.passed ? 'text-emerald-700' : 'text-red-700'
+                          chk.passed ? 'text-[var(--brand-teal)]' : 'text-[var(--stamp-red)]'
                         }`}
                       >
                         {chk.passed ? 'OK' : 'FAIL'}
                       </span>
                     </div>
                   ))}
-                  <p className="text-[10px] text-slate-500 leading-snug">{specResult.note}</p>
+                  <p className="text-[10px] text-[var(--ink-secondary)] leading-snug">
+                    {specResult.note}
+                  </p>
                 </div>
               )}
             </div>
@@ -434,7 +439,7 @@ export default function DocumentUploadCard({
                 disabled={busy}
                 title="Extract structured fields with AI"
                 onClick={handleExtractClick}
-                className="flex-1 rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-indigo-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors cursor-pointer"
+                className="min-h-[44px] flex-1 rounded-xl bg-[var(--brand-teal)] px-3 text-xs font-semibold text-white dark:text-slate-950 hover:bg-[var(--brand-teal-hover)] disabled:opacity-50 disabled:cursor-not-allowed transition-colors cursor-pointer"
               >
                 {extracting
                   ? 'Extracting...'
@@ -448,7 +453,7 @@ export default function DocumentUploadCard({
                   type="button"
                   disabled={busy}
                   onClick={() => onReview(document, meta.label)}
-                  className="rounded-lg border border-indigo-200 bg-indigo-50 px-3 py-1.5 text-xs font-semibold text-indigo-700 hover:bg-indigo-100 disabled:opacity-50 cursor-pointer"
+                  className="min-h-[44px] rounded-xl border border-[var(--border-paper)] bg-[var(--brand-teal-soft)] px-3 text-xs font-semibold text-[var(--brand-teal)] hover:opacity-90 disabled:opacity-50 cursor-pointer"
                 >
                   {document.userVerified ? 'Edit fields' : 'Review & Confirm'}
                 </button>
@@ -463,7 +468,7 @@ export default function DocumentUploadCard({
                 type="button"
                 disabled={busy}
                 onClick={handlePreviewClick}
-                className="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50 cursor-pointer"
+                className="min-h-[44px] rounded-xl border border-[var(--border-paper)] bg-[var(--bg-paper)] px-3 text-xs font-medium text-[var(--ink-primary)] hover:border-[var(--brand-teal)] disabled:opacity-50 cursor-pointer"
               >
                 {loadingFile ? 'Loading...' : 'Preview'}
               </button>
@@ -471,7 +476,7 @@ export default function DocumentUploadCard({
                 type="button"
                 disabled={busy}
                 onClick={handleDownloadClick}
-                className="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50 cursor-pointer"
+                className="min-h-[44px] rounded-xl border border-[var(--border-paper)] bg-[var(--bg-paper)] px-3 text-xs font-medium text-[var(--ink-primary)] hover:border-[var(--brand-teal)] disabled:opacity-50 cursor-pointer"
               >
                 Download
               </button>
@@ -481,7 +486,7 @@ export default function DocumentUploadCard({
               type="button"
               disabled={busy}
               onClick={handleDeleteClick}
-              className="rounded-lg border border-red-200 bg-red-50 px-2.5 py-1.5 text-xs font-medium text-red-700 hover:bg-red-100 disabled:opacity-50 cursor-pointer"
+              className="min-h-[44px] rounded-xl border border-red-300 dark:border-red-800 bg-[var(--stamp-red-soft)] px-3 text-xs font-semibold text-[var(--stamp-red)] hover:opacity-90 disabled:opacity-50 cursor-pointer"
             >
               {deleting ? 'Deleting...' : 'Delete'}
             </button>

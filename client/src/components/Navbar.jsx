@@ -1,31 +1,36 @@
 import { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
+import { Menu, Moon, Stamp, Sun, X } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import { useTheme } from '../context/ThemeContext';
 
 export default function Navbar() {
   const { user, logout } = useAuth();
+  const { isDark, toggleTheme } = useTheme();
   const location = useLocation();
   const [mobileOpen, setMobileOpen] = useState(false);
 
   const navLinkClass = (path) =>
-    `text-sm font-medium transition-colors ${
+    `min-h-[44px] inline-flex items-center text-sm font-medium transition-colors ${
       location.pathname === path
-        ? 'text-indigo-600 font-semibold'
-        : 'text-slate-600 hover:text-indigo-600'
+        ? 'text-[var(--brand-teal)] font-semibold'
+        : 'text-[var(--ink-secondary)] hover:text-[var(--brand-teal)]'
     }`;
 
   return (
-    <header className="bg-white border-b border-slate-200 sticky top-0 z-20">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 py-3.5 flex items-center justify-between gap-4">
+    <header className="sticky top-0 z-20 border-b border-[var(--border-paper)] bg-[var(--bg-card)]/95 backdrop-blur-md">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
         <div className="flex items-center gap-6">
-          <Link to="/applications" className="flex items-center gap-2.5">
-            <div className="h-8 w-8 rounded-lg bg-indigo-600 text-white font-bold flex items-center justify-center text-sm">
-              DC
-            </div>
-            <span className="text-lg font-bold text-slate-900">DocuCheck</span>
+          <Link to="/" className="flex items-center gap-2.5 min-h-[44px]">
+            <span className="h-9 w-9 rounded-full border-2 border-[var(--brand-teal)] bg-[var(--brand-teal-soft)] text-[var(--brand-teal)] flex items-center justify-center">
+              <Stamp className="h-4 w-4" aria-hidden="true" />
+            </span>
+            <span className="font-display text-lg font-bold text-[var(--ink-primary)]">
+              DocuCheck
+            </span>
           </Link>
 
-          <nav className="hidden sm:flex items-center gap-5">
+          <nav aria-label="Workspace navigation" className="hidden sm:flex items-center gap-5">
             <Link to="/applications" className={navLinkClass('/applications')}>
               Applications
             </Link>
@@ -38,14 +43,24 @@ export default function Navbar() {
           </nav>
         </div>
 
-        <div className="flex items-center gap-3">
-          <span className="text-sm text-slate-600 hidden md:inline">
-            Signed in as <strong className="text-slate-900">{user?.name}</strong>
+        <div className="flex items-center gap-2.5">
+          <span className="text-xs text-[var(--ink-secondary)] hidden md:inline">
+            Signed in as <strong className="text-[var(--ink-primary)]">{user?.name}</strong>
           </span>
+
+          <button
+            type="button"
+            onClick={toggleTheme}
+            aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
+            className="min-h-[44px] min-w-[44px] rounded-xl border border-[var(--border-paper)] bg-[var(--bg-paper)] flex items-center justify-center text-[var(--ink-primary)] hover:border-[var(--brand-teal)] cursor-pointer"
+          >
+            {isDark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+          </button>
+
           <button
             type="button"
             onClick={logout}
-            className="hidden sm:inline-flex rounded-lg border border-slate-300 bg-white px-3.5 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-100 transition-colors cursor-pointer"
+            className="hidden sm:inline-flex min-h-[44px] items-center rounded-xl border border-[var(--border-paper)] bg-[var(--bg-paper)] px-3.5 text-sm font-medium text-[var(--ink-primary)] hover:border-[var(--brand-teal)] transition-colors cursor-pointer"
           >
             Sign out
           </button>
@@ -55,19 +70,19 @@ export default function Navbar() {
             aria-label="Toggle navigation menu"
             aria-expanded={mobileOpen}
             onClick={() => setMobileOpen((prev) => !prev)}
-            className="sm:hidden rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100 cursor-pointer"
+            className="sm:hidden min-h-[44px] min-w-[44px] rounded-xl border border-[var(--border-paper)] bg-[var(--bg-paper)] flex items-center justify-center text-[var(--ink-primary)] cursor-pointer"
           >
-            {mobileOpen ? 'Close' : 'Menu'}
+            {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
         </div>
       </div>
 
       {mobileOpen && (
-        <div className="sm:hidden border-t border-slate-200 bg-white px-4 py-3 space-y-2.5">
-          <div className="text-xs text-slate-500">
-            Signed in as <strong className="text-slate-900">{user?.name}</strong>
+        <div className="sm:hidden border-t border-[var(--border-paper)] bg-[var(--bg-card)] px-4 py-3 space-y-2">
+          <div className="text-xs text-[var(--ink-secondary)]">
+            Signed in as <strong className="text-[var(--ink-primary)]">{user?.name}</strong>
           </div>
-          <nav className="flex flex-col gap-2">
+          <nav aria-label="Mobile workspace navigation" className="flex flex-col gap-1">
             <Link
               to="/applications"
               onClick={() => setMobileOpen(false)}
@@ -96,7 +111,7 @@ export default function Navbar() {
               setMobileOpen(false);
               logout();
             }}
-            className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-100 cursor-pointer"
+            className="min-h-[44px] w-full rounded-xl border border-[var(--border-paper)] bg-[var(--bg-paper)] px-3 text-xs font-semibold text-[var(--ink-primary)] cursor-pointer"
           >
             Sign out
           </button>

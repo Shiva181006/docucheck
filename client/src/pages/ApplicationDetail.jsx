@@ -196,57 +196,57 @@ export default function ApplicationDetail() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50">
+    <div className="min-h-screen bg-[var(--bg-paper)] text-[var(--ink-primary)]">
       <Navbar />
 
       <main className="max-w-6xl mx-auto px-4 sm:px-6 py-8">
-        <div className="mb-6">
+        <div className="mb-4">
           <Link
             to="/applications"
-            className="text-sm font-medium text-indigo-600 hover:text-indigo-500"
+            className="min-h-[44px] inline-flex items-center text-sm font-semibold text-[var(--brand-teal)] hover:underline"
           >
             &larr; Back to Applications
           </Link>
         </div>
 
         {loading ? (
-          <div className="bg-white rounded-2xl border border-slate-200 p-12 text-center">
-            <div className="h-8 w-8 mx-auto animate-spin rounded-full border-4 border-indigo-600 border-t-transparent" />
-            <p className="mt-3 text-sm text-slate-600">Loading workspace...</p>
+          <div className="bg-[var(--bg-card)] rounded-2xl border border-[var(--border-paper)] p-12 text-center">
+            <div className="h-8 w-8 mx-auto animate-spin rounded-full border-4 border-[var(--brand-teal)] border-t-transparent" />
+            <p className="mt-3 text-sm text-[var(--ink-secondary)]">Loading workspace...</p>
           </div>
         ) : error && !application ? (
           <div
             role="alert"
-            className="rounded-xl border border-red-200 bg-red-50 p-6 text-sm text-red-700"
+            className="rounded-xl border border-red-300 dark:border-red-800 bg-[var(--stamp-red-soft)] p-6 text-sm text-[var(--stamp-red)]"
           >
             {error}
           </div>
         ) : (
           <>
-            <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 mb-8">
+            <div className="bg-[var(--bg-card)] rounded-2xl border border-[var(--border-paper)] shadow-xs p-5 sm:p-6 mb-8">
               <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
                 <div>
                   <div className="flex items-center gap-2.5">
-                    <span className="inline-flex items-center rounded-full bg-indigo-50 px-2.5 py-0.5 text-xs font-semibold text-indigo-700">
+                    <span className="inline-flex items-center rounded-full bg-[var(--brand-teal-soft)] px-2.5 py-0.5 text-xs font-semibold text-[var(--brand-teal)]">
                       {TYPE_LABEL_MAP[application.type] || application.type}
                     </span>
                     <span
-                      className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium capitalize ${
+                      className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold capitalize ${
                         application.status === 'checked'
-                          ? 'bg-emerald-50 text-emerald-700'
-                          : 'bg-amber-50 text-amber-700'
+                          ? 'bg-emerald-100 text-emerald-900 dark:bg-emerald-950 dark:text-emerald-300'
+                          : 'bg-amber-100 text-amber-900 dark:bg-amber-950 dark:text-amber-300'
                       }`}
                     >
                       {application.status}
                     </span>
                   </div>
 
-                  <h1 className="mt-2 text-2xl font-bold text-slate-900">{application.title}</h1>
-                  <p className="mt-1 text-sm text-slate-600">
+                  <h1 className="mt-2 font-display text-2xl font-bold">{application.title}</h1>
+                  <p className="mt-1 text-sm text-[var(--ink-secondary)]">
                     {documents.length} of {DOCUMENT_TYPE_META.length} document slots uploaded. All
                     files are encrypted at rest with AES-256-GCM.
                   </p>
-                  <p className="mt-1.5 text-xs font-medium text-indigo-700">
+                  <p className="mt-1.5 text-xs font-semibold text-[var(--brand-teal)]">
                     Retention timer:{' '}
                     {formatRetentionCountdown(
                       documents[0]?.createdAt || application.createdAt,
@@ -254,7 +254,7 @@ export default function ApplicationDetail() {
                       nowMs
                     )}{' '}
                     &middot;{' '}
-                    <Link to="/privacy" className="underline hover:text-indigo-900">
+                    <Link to="/privacy" className="underline">
                       Privacy &amp; Delete Controls
                     </Link>
                   </p>
@@ -265,7 +265,7 @@ export default function ApplicationDetail() {
                     type="button"
                     disabled={checking || deletingApp}
                     onClick={handleRunCheck}
-                    className="rounded-lg bg-indigo-600 px-4 py-2 text-xs font-semibold text-white shadow-sm hover:bg-indigo-700 disabled:opacity-60 cursor-pointer"
+                    className="min-h-[44px] rounded-xl bg-[var(--brand-teal)] px-4 py-2 text-xs font-semibold text-white dark:text-slate-950 shadow-sm hover:bg-[var(--brand-teal-hover)] disabled:opacity-60 cursor-pointer"
                   >
                     {checking ? 'Checking...' : 'Run check'}
                   </button>
@@ -274,7 +274,7 @@ export default function ApplicationDetail() {
                     type="button"
                     disabled={deletingApp || checking}
                     onClick={handleDeleteApplication}
-                    className="rounded-lg border border-red-200 bg-red-50 px-3.5 py-2 text-xs font-semibold text-red-700 hover:bg-red-100 disabled:opacity-50 cursor-pointer"
+                    className="min-h-[44px] rounded-xl border border-red-300 dark:border-red-800 bg-[var(--stamp-red-soft)] px-3.5 py-2 text-xs font-semibold text-[var(--stamp-red)] hover:opacity-90 disabled:opacity-50 cursor-pointer"
                   >
                     {deletingApp ? 'Deleting...' : 'Delete Application'}
                   </button>
@@ -284,7 +284,7 @@ export default function ApplicationDetail() {
               {error && (
                 <div
                   role="alert"
-                  className="mt-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
+                  className="mt-4 rounded-xl border border-red-300 dark:border-red-800 bg-[var(--stamp-red-soft)] px-4 py-3 text-sm text-[var(--stamp-red)]"
                 >
                   {error}
                 </div>
@@ -292,7 +292,7 @@ export default function ApplicationDetail() {
 
               <div
                 role="note"
-                className="mt-4 rounded-lg border border-amber-200 bg-amber-50 px-4 py-2.5 text-xs text-amber-900"
+                className="mt-4 rounded-xl border border-amber-300 dark:border-amber-800 bg-amber-50 dark:bg-amber-950/60 px-4 py-2.5 text-xs text-amber-900 dark:text-amber-200"
               >
                 <strong>Use dummy documents only:</strong> Do not upload real Aadhaar cards or
                 sensitive government IDs on demo or free-tier AI keys. Files auto-delete after{' '}
@@ -333,19 +333,21 @@ export default function ApplicationDetail() {
       {/* Decrypted Document Preview Modal */}
       {preview && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/70 p-4"
           onClick={handleClosePreview}
         >
           <div
-            className="w-full max-w-3xl bg-white rounded-2xl shadow-xl overflow-hidden flex flex-col max-h-[90vh]"
+            className="w-full max-w-3xl bg-[var(--bg-card)] rounded-2xl border border-[var(--border-paper)] shadow-xl overflow-hidden flex flex-col max-h-[90vh]"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="px-5 py-3.5 border-b border-slate-200 flex items-center justify-between">
-              <h2 className="text-sm font-semibold text-slate-900">{preview.label} Preview</h2>
+            <div className="px-5 py-3.5 border-b border-[var(--border-paper)] flex items-center justify-between">
+              <h2 className="text-sm font-bold text-[var(--ink-primary)]">
+                {preview.label} Preview
+              </h2>
               <button
                 type="button"
                 onClick={handleClosePreview}
-                className="rounded-lg border border-slate-300 px-3 py-1 text-xs font-medium text-slate-700 hover:bg-slate-100 cursor-pointer"
+                className="min-h-[44px] rounded-xl border border-[var(--border-paper)] px-3.5 text-xs font-semibold text-[var(--ink-primary)] hover:bg-[var(--bg-subtle)] cursor-pointer"
               >
                 Close
               </button>

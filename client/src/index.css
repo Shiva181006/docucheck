@@ -1,1 +1,128 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  :root {
+    --bg-paper: #faf8f3;
+    --bg-card: #ffffff;
+    --bg-subtle: #f1ede3;
+    --ink-primary: #13201d;
+    --ink-secondary: #4a5b56;
+    --brand-teal: #0f5c4d;
+    --brand-teal-hover: #0b473b;
+    --brand-teal-soft: #e6f2ef;
+    --stamp-red: #c23b2b;
+    --stamp-red-soft: #fdeceb;
+    --border-paper: #ddd7c8;
+  }
+
+  .dark {
+    --bg-paper: #0d1412;
+    --bg-card: #141f1c;
+    --bg-subtle: #1b2a26;
+    --ink-primary: #f1f5f3;
+    --ink-secondary: #a4b7b0;
+    --brand-teal: #2dd4bf;
+    --brand-teal-hover: #14b8a6;
+    --brand-teal-soft: #14332d;
+    --stamp-red: #f87171;
+    --stamp-red-soft: #3a1919;
+    --border-paper: #273833;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  }
+
+  h1,
+  h2,
+  h3,
+  .font-display {
+    font-family: 'Space Grotesk', system-ui, -apple-system, sans-serif;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--brand-teal);
+    outline-offset: 2px;
+  }
+}
+
+/* Subtle paper-grid texture using pure CSS */
+.bg-paper-grid {
+  background-image:
+    linear-gradient(to right, rgba(15, 92, 77, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(15, 92, 77, 0.045) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+
+.dark .bg-paper-grid {
+  background-image:
+    linear-gradient(to right, rgba(45, 212, 191, 0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(45, 212, 191, 0.05) 1px, transparent 1px);
+}
+
+@keyframes scanSweep {
+  0% {
+    transform: translateY(0%);
+    opacity: 0.15;
+  }
+  50% {
+    opacity: 0.9;
+  }
+  100% {
+    transform: translateY(180px);
+    opacity: 0.15;
+  }
+}
+
+@keyframes stampRotateIn {
+  0% {
+    opacity: 0;
+    transform: scale(1.4) rotate(-20deg);
+  }
+  70% {
+    opacity: 1;
+    transform: scale(0.95) rotate(-6deg);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) rotate(-8deg);
+  }
+}
+
+.animate-scan-sweep {
+  animation: scanSweep 2.6s ease-in-out infinite alternate;
+}
+
+.animate-stamp-in {
+  animation: stampRotateIn 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.reveal-section {
+  opacity: 0;
+  transform: translateY(18px);
+  transition: opacity 0.55s ease, transform 0.55s ease;
+}
+
+.reveal-section.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .animate-scan-sweep,
+  .animate-stamp-in {
+    animation: none !important;
+  }
+
+  .reveal-section {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+}

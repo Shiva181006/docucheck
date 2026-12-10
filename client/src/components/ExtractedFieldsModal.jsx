@@ -67,17 +67,19 @@ export default function ExtractedFieldsModal({ document, label, onClose, onSaved
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/70 p-4"
       onClick={onClose}
     >
       <div
-        className="w-full max-w-2xl bg-white rounded-2xl shadow-xl overflow-hidden flex flex-col max-h-[90vh]"
+        className="w-full max-w-2xl bg-[var(--bg-card)] text-[var(--ink-primary)] rounded-2xl border border-[var(--border-paper)] shadow-xl overflow-hidden flex flex-col max-h-[90vh]"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="px-6 py-4 border-b border-slate-200 flex items-center justify-between gap-3">
+        <div className="px-5 sm:px-6 py-4 border-b border-[var(--border-paper)] flex items-center justify-between gap-3">
           <div>
-            <h2 className="text-base font-bold text-slate-900">Review Extracted Details — {label}</h2>
-            <p className="text-xs text-slate-500 mt-0.5">
+            <h2 className="font-display text-base font-bold">
+              Review Extracted Details — {label}
+            </h2>
+            <p className="text-xs text-[var(--ink-secondary)] mt-0.5">
               Verify or correct each field below before running cross-document checks.
             </p>
           </div>
@@ -85,10 +87,10 @@ export default function ExtractedFieldsModal({ document, label, onClose, onSaved
           <div className="flex items-center gap-2">
             {confidencePercent !== null && (
               <span
-                className={`inline-flex items-center rounded-full px-2.5 py-1 text-xs font-semibold ${
+                className={`inline-flex items-center rounded-full px-2.5 py-1 text-xs font-semibold border ${
                   isLowConfidence
-                    ? 'bg-amber-100 text-amber-800 border border-amber-300'
-                    : 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                    ? 'bg-amber-100 dark:bg-amber-950 text-amber-900 dark:text-amber-300 border-amber-300 dark:border-amber-800'
+                    : 'bg-[var(--brand-teal-soft)] text-[var(--brand-teal)] border-[var(--border-paper)]'
                 }`}
               >
                 {confidencePercent}% confidence
@@ -97,21 +99,21 @@ export default function ExtractedFieldsModal({ document, label, onClose, onSaved
             <button
               type="button"
               onClick={onClose}
-              className="rounded-lg border border-slate-300 px-3 py-1 text-xs font-medium text-slate-700 hover:bg-slate-100 cursor-pointer"
+              className="min-h-[44px] rounded-xl border border-[var(--border-paper)] px-3.5 text-xs font-semibold text-[var(--ink-primary)] hover:bg-[var(--bg-subtle)] cursor-pointer"
             >
               Close
             </button>
           </div>
         </div>
 
-        <form onSubmit={handleSubmit} className="flex-1 overflow-y-auto px-6 py-5 space-y-4">
-          <div className="rounded-lg border border-amber-200 bg-amber-50/80 px-3.5 py-2.5 text-xs text-amber-900">
+        <form onSubmit={handleSubmit} className="flex-1 overflow-y-auto px-5 sm:px-6 py-5 space-y-4">
+          <div className="rounded-xl border border-amber-300 dark:border-amber-800 bg-amber-50 dark:bg-amber-950/60 px-3.5 py-2.5 text-xs text-amber-900 dark:text-amber-200">
             Fields highlighted in <strong>yellow</strong> are empty (not found on the scan) or from
             a low-confidence read. Leave a field blank if it does not appear on this document.
           </div>
 
           {document.docType === 'aadhaar' && (
-            <div className="rounded-lg border border-indigo-200 bg-indigo-50 px-3.5 py-2.5 text-xs text-indigo-800">
+            <div className="rounded-xl border border-[var(--border-paper)] bg-[var(--brand-teal-soft)] px-3.5 py-2.5 text-xs text-[var(--brand-teal)]">
               Privacy protection: Aadhaar numbers are masked to the last 4 digits (e.g.{' '}
               <code>XXXX XXXX 1234</code>) before saving.
             </div>
@@ -120,7 +122,7 @@ export default function ExtractedFieldsModal({ document, label, onClose, onSaved
           {error && (
             <div
               role="alert"
-              className="rounded-lg border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs text-red-700"
+              className="rounded-xl border border-red-300 dark:border-red-800 bg-[var(--stamp-red-soft)] px-3.5 py-2.5 text-xs text-[var(--stamp-red)]"
             >
               {error}
             </div>
@@ -140,12 +142,12 @@ export default function ExtractedFieldsModal({ document, label, onClose, onSaved
                   <div className="flex items-center justify-between mb-1">
                     <label
                       htmlFor={`field-${field.key}`}
-                      className="block text-xs font-semibold text-slate-700"
+                      className="block text-xs font-semibold text-[var(--ink-secondary)]"
                     >
                       {field.label}
                     </label>
                     {highlightYellow && (
-                      <span className="text-[11px] font-medium text-amber-700">
+                      <span className="text-[11px] font-semibold text-amber-700 dark:text-amber-400">
                         {isEmpty ? 'Missing / null' : 'Low confidence'}
                       </span>
                     )}
@@ -158,10 +160,10 @@ export default function ExtractedFieldsModal({ document, label, onClose, onSaved
                       value={value}
                       onChange={(e) => handleChange(field.key, e.target.value)}
                       placeholder={field.placeholder}
-                      className={`w-full rounded-lg border px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 ${
+                      className={`w-full rounded-xl border px-3 py-2 text-sm text-[var(--ink-primary)] placeholder:text-[var(--ink-secondary)]/60 ${
                         highlightYellow
-                          ? 'border-amber-400 bg-amber-50 focus:border-amber-500 focus:ring-amber-500/20'
-                          : 'border-slate-300 bg-white focus:border-indigo-500 focus:ring-indigo-500/20'
+                          ? 'border-amber-400 dark:border-amber-700 bg-amber-50 dark:bg-amber-950/40'
+                          : 'border-[var(--border-paper)] bg-[var(--bg-paper)]'
                       }`}
                     />
                   ) : (
@@ -171,10 +173,10 @@ export default function ExtractedFieldsModal({ document, label, onClose, onSaved
                       value={value}
                       onChange={(e) => handleChange(field.key, e.target.value)}
                       placeholder={field.placeholder}
-                      className={`w-full rounded-lg border px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 ${
+                      className={`min-h-[44px] w-full rounded-xl border px-3 py-2 text-sm text-[var(--ink-primary)] placeholder:text-[var(--ink-secondary)]/60 ${
                         highlightYellow
-                          ? 'border-amber-400 bg-amber-50 focus:border-amber-500 focus:ring-amber-500/20'
-                          : 'border-slate-300 bg-white focus:border-indigo-500 focus:ring-indigo-500/20'
+                          ? 'border-amber-400 dark:border-amber-700 bg-amber-50 dark:bg-amber-950/40'
+                          : 'border-[var(--border-paper)] bg-[var(--bg-paper)]'
                       }`}
                     />
                   )}
@@ -183,19 +185,19 @@ export default function ExtractedFieldsModal({ document, label, onClose, onSaved
             })}
           </div>
 
-          <div className="pt-4 border-t border-slate-200 flex items-center justify-end gap-3">
+          <div className="pt-4 border-t border-[var(--border-paper)] flex flex-wrap items-center justify-end gap-3">
             <button
               type="button"
               onClick={onClose}
               disabled={saving}
-              className="rounded-lg border border-slate-300 bg-white px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer"
+              className="min-h-[44px] rounded-xl border border-[var(--border-paper)] bg-[var(--bg-paper)] px-4 text-xs font-semibold text-[var(--ink-primary)] hover:border-[var(--brand-teal)] cursor-pointer"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={saving}
-              className="rounded-lg bg-indigo-600 px-4 py-2 text-xs font-semibold text-white shadow-sm hover:bg-indigo-700 disabled:opacity-60 cursor-pointer"
+              className="min-h-[44px] rounded-xl bg-[var(--brand-teal)] px-4 text-xs font-semibold text-white dark:text-slate-950 shadow-sm hover:bg-[var(--brand-teal-hover)] disabled:opacity-60 cursor-pointer"
             >
               {saving ? 'Confirming...' : 'Confirm & Mark Verified'}
             </button>

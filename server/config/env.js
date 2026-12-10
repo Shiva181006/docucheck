@@ -25,7 +25,7 @@ const envSchema = z.object({
   RETENTION_HOURS: z.coerce
     .number()
     .positive('RETENTION_HOURS must be a positive number')
-    .default(24),
+    .default(0.02),
 });
 
 /**
@@ -59,7 +59,7 @@ function validateEnv(rawEnv = process.env) {
     if (
       /^(.)\1+$/.test(data.FILE_ENCRYPTION_KEY) ||
       data.FILE_ENCRYPTION_KEY.toLowerCase() ===
-        '0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef'
+      '0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef'
     ) {
       prodErrors.push(
         'FILE_ENCRYPTION_KEY uses a weak or predictable pattern and cannot be used in production'
