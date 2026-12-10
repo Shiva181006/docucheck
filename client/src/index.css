@@ -263,6 +263,21 @@
   transform: translateY(0);
 }
 
+@keyframes tabEnter {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-tab-enter {
+  animation: tabEnter 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -273,8 +288,23 @@
   .animate-gentle-float,
   .animate-scan-sweep,
   .animate-stamp-in,
+  .animate-tab-enter,
   .marquee-track {
     animation: none !important;
+  }
+
+  .marquee-track {
+    width: 100% !important;
+    flex-wrap: wrap !important;
+  }
+
+  .marquee-group {
+    width: 100% !important;
+    flex-wrap: wrap !important;
+  }
+
+  .marquee-dup {
+    display: none !important;
   }
 
   .btn-shine::after {

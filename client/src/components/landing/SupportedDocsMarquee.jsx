@@ -61,18 +61,24 @@ export default function SupportedDocsMarquee({ copy }) {
         </div>
 
         <div
+          tabIndex={0}
+          aria-label="Supported documents and application categories strip"
           className="relative overflow-hidden rounded-2xl border border-[var(--border-paper)] bg-[var(--bg-card)] py-3.5"
           onMouseEnter={() => setPaused(true)}
           onMouseLeave={() => setPaused(false)}
           onFocus={() => setPaused(true)}
-          onBlur={() => setPaused(false)}
+          onBlur={(e) => {
+            if (!e.currentTarget.contains(e.relatedTarget)) {
+              setPaused(false);
+            }
+          }}
         >
           <div className={`marquee-track flex w-max items-center gap-3 px-4 ${paused ? 'is-paused' : ''}`}>
             {[0, 1].map((dupIndex) => (
               <div
                 key={dupIndex}
                 aria-hidden={dupIndex === 1}
-                className="flex shrink-0 items-center gap-3"
+                className={`marquee-group flex shrink-0 items-center gap-3 ${dupIndex === 1 ? 'marquee-dup' : ''}`}
               >
                 {allChips.map((chip) => (
                   <span

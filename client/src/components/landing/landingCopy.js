@@ -41,11 +41,20 @@ export const LANDING_COPY = {
     beforeAfter: {
       eyebrow: 'Before vs After',
       title: 'Vague portal rejection vs exact pre-submission clarity',
-      subtitle: 'Drag the slider or use arrow keys to compare submitting blindly against checking with DocuCheck first.',
+      subtitle: 'Compare submitting blindly against checking with DocuCheck before deadline.',
       beforeBadge: 'Rejected after submission',
       beforeTitle: 'Vague portal status after deadline closes',
+      beforeCode: 'STATUS: REJECTED (Code E-402)',
+      beforeDesc:
+        '“Document verification failed. Application cannot be processed.” — Zero clue which field mismatched after the deadline closed.',
       afterBadge: 'Caught before submission',
       afterTitle: 'Exact issue code, score & fix guidance',
+      afterCode: 'NAME_PARTIAL + DOC_EXPIRED flagged early',
+      afterDesc:
+        'Fix steps in English & Hindi, draft name-variation affidavit, and resized 42 KB JPG photo ready before portal submission.',
+      sliderHint: 'Drag slider or use Left/Right arrow keys',
+      showRejected: 'Show Rejected',
+      showCaught: 'Show Caught Early',
     },
     problem: {
       eyebrow: 'Why applications fail',
@@ -257,11 +266,20 @@ export const LANDING_COPY = {
     beforeAfter: {
       eyebrow: 'पहले बनाम बाद में',
       title: 'अस्पष्ट अस्वीकृति संदेश बनाम आवेदन से पहले सटीक जांच',
-      subtitle: 'स्लाइडर को खिसकाकर बिना जांच आवेदन और DocuCheck जांच की तुलना करें।',
+      subtitle: 'बिना जांच आवेदन जमा करने और पहले DocuCheck से जांचने की तुलना करें।',
       beforeBadge: 'जमा करने के बाद अस्वीकृत',
       beforeTitle: 'अंतिम तिथि के बाद अस्पष्ट पोर्टल त्रुटि',
+      beforeCode: 'STATUS: REJECTED (Code E-402)',
+      beforeDesc:
+        '“दस्तावेज़ सत्यापन विफल। आवेदन आगे नहीं बढ़ाया जा सकता।” — अंतिम तिथि बीतने के बाद पता ही नहीं चलता कि गलती किस फ़ील्ड में थी।',
       afterBadge: 'जमा करने से पहले पकड़ा गया',
       afterTitle: 'सटीक त्रुटि कोड, स्कोर और सुधार कदम',
+      afterCode: 'NAME_PARTIAL + DOC_EXPIRED समय रहते पकड़े गए',
+      afterDesc:
+        'अंग्रेज़ी और हिंदी में सुधार के कदम, नाम-अंतर हलफनामा ड्राफ्ट, और 42 KB रीसाइज्ड JPG फोटो जमा करने से पहले तैयार।',
+      sliderHint: 'स्लाइडर खींचें या बाएँ/दाएँ एरो कुंजी दबाएँ',
+      showRejected: 'अस्वीकृत दिखाएँ',
+      showCaught: 'समय पर जांचा दिखाएँ',
     },
     problem: {
       eyebrow: 'आवेदन क्यों रद्द होते हैं',

@@ -278,7 +278,7 @@ export default function ProductPreviewSection({ copy }) {
             >
               <span
                 aria-hidden="true"
-                className="pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 -rotate-24 text-sm sm:text-base font-bold tracking-widest uppercase text-[var(--stamp-red)]/25 whitespace-nowrap"
+                className="pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 -rotate-12 w-[78%] max-w-[320px] text-center text-[clamp(0.7rem,2.4vw,0.95rem)] font-bold tracking-wider leading-snug uppercase text-[var(--stamp-red)]/25"
               >
                 DRAFT - verify with a notary or lawyer before use
               </span>
