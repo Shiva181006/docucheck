@@ -19,14 +19,14 @@ export default function PrivacySection({ copy }) {
             <p className="text-xs font-bold uppercase tracking-wider text-[var(--brand-teal)]">
               {copy.eyebrow}
             </p>
-            <h2 className="mt-1 font-display text-2xl sm:text-3xl font-bold text-[var(--ink-primary)]">
+            <h2 className="mt-1 font-display heading-section font-bold text-[var(--ink-primary)]">
               {copy.title}
             </h2>
           </div>
 
           <Link
             to="/privacy"
-            className="min-h-[44px] inline-flex items-center justify-center rounded-xl border border-[var(--border-paper)] bg-[var(--bg-subtle)] px-4 text-xs font-semibold text-[var(--ink-primary)] hover:border-[var(--brand-teal)] transition-colors shrink-0"
+            className="min-h-[44px] inline-flex items-center justify-center rounded-xl border border-[var(--border-paper)] bg-[var(--bg-subtle)] px-4 text-sm sm:text-xs font-semibold text-[var(--ink-primary)] hover:border-[var(--brand-teal)] transition-colors shrink-0"
           >
             Read full privacy policy
           </Link>
@@ -34,7 +34,7 @@ export default function PrivacySection({ copy }) {
 
         <div
           role="note"
-          className="mt-6 rounded-2xl border border-amber-300 dark:border-amber-800 bg-amber-50 dark:bg-amber-950/60 px-4 py-3 text-xs sm:text-sm font-semibold text-amber-900 dark:text-amber-200"
+          className="mt-6 rounded-2xl border border-amber-300 dark:border-amber-800 bg-amber-50 dark:bg-amber-950/60 px-4 py-3 text-sm font-semibold text-amber-900 dark:text-amber-200"
         >
           {copy.notice}
         </div>

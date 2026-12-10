@@ -196,7 +196,7 @@ export default function ApplicationDetail() {
   };
 
   return (
-    <div className="min-h-screen bg-[var(--bg-paper)] text-[var(--ink-primary)]">
+    <div className="min-h-dvh overflow-x-clip bg-[var(--bg-paper)] text-[var(--ink-primary)]">
       <Navbar />
 
       <main className="max-w-6xl mx-auto px-4 sm:px-6 py-8">
@@ -241,12 +241,12 @@ export default function ApplicationDetail() {
                     </span>
                   </div>
 
-                  <h1 className="mt-2 font-display text-2xl font-bold">{application.title}</h1>
+                  <h1 className="mt-2 font-display heading-section font-bold break-words">{application.title}</h1>
                   <p className="mt-1 text-sm text-[var(--ink-secondary)]">
                     {documents.length} of {DOCUMENT_TYPE_META.length} document slots uploaded. All
                     files are encrypted at rest with AES-256-GCM.
                   </p>
-                  <p className="mt-1.5 text-xs font-semibold text-[var(--brand-teal)]">
+                  <p className="mt-1.5 text-sm sm:text-xs font-semibold text-[var(--brand-teal)]">
                     Retention timer:{' '}
                     {formatRetentionCountdown(
                       documents[0]?.createdAt || application.createdAt,
@@ -254,7 +254,7 @@ export default function ApplicationDetail() {
                       nowMs
                     )}{' '}
                     &middot;{' '}
-                    <Link to="/privacy" className="underline">
+                    <Link to="/privacy" className="touch-target-inline underline">
                       Privacy &amp; Delete Controls
                     </Link>
                   </p>
@@ -265,7 +265,7 @@ export default function ApplicationDetail() {
                     type="button"
                     disabled={checking || deletingApp}
                     onClick={handleRunCheck}
-                    className="min-h-[44px] rounded-xl bg-[var(--brand-teal)] px-4 py-2 text-xs font-semibold text-white dark:text-slate-950 shadow-sm hover:bg-[var(--brand-teal-hover)] disabled:opacity-60 cursor-pointer"
+                    className="min-h-[44px] rounded-xl bg-[var(--brand-teal)] px-4 py-2 text-sm sm:text-xs font-semibold text-white dark:text-slate-950 shadow-sm hover:bg-[var(--brand-teal-hover)] disabled:opacity-60 cursor-pointer"
                   >
                     {checking ? 'Checking...' : 'Run check'}
                   </button>
@@ -274,7 +274,7 @@ export default function ApplicationDetail() {
                     type="button"
                     disabled={deletingApp || checking}
                     onClick={handleDeleteApplication}
-                    className="min-h-[44px] rounded-xl border border-red-300 dark:border-red-800 bg-[var(--stamp-red-soft)] px-3.5 py-2 text-xs font-semibold text-[var(--stamp-red)] hover:opacity-90 disabled:opacity-50 cursor-pointer"
+                    className="min-h-[44px] rounded-xl border border-red-300 dark:border-red-800 bg-[var(--stamp-red-soft)] px-3.5 py-2 text-sm sm:text-xs font-semibold text-[var(--stamp-red)] hover:opacity-90 disabled:opacity-50 cursor-pointer"
                   >
                     {deletingApp ? 'Deleting...' : 'Delete Application'}
                   </button>
@@ -292,7 +292,7 @@ export default function ApplicationDetail() {
 
               <div
                 role="note"
-                className="mt-4 rounded-xl border border-amber-300 dark:border-amber-800 bg-amber-50 dark:bg-amber-950/60 px-4 py-2.5 text-xs text-amber-900 dark:text-amber-200"
+                className="mt-4 rounded-xl border border-amber-300 dark:border-amber-800 bg-amber-50 dark:bg-amber-950/60 px-4 py-2.5 text-sm sm:text-xs text-amber-900 dark:text-amber-200"
               >
                 <strong>Use dummy documents only:</strong> Do not upload real Aadhaar cards or
                 sensitive government IDs on demo or free-tier AI keys. Files auto-delete after{' '}
@@ -333,21 +333,21 @@ export default function ApplicationDetail() {
       {/* Decrypted Document Preview Modal */}
       {preview && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/70 p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/70 modal-safe-backdrop"
           onClick={handleClosePreview}
         >
           <div
-            className="w-full max-w-3xl bg-[var(--bg-card)] rounded-2xl border border-[var(--border-paper)] shadow-xl overflow-hidden flex flex-col max-h-[90vh]"
+            className="w-full max-w-3xl bg-[var(--bg-card)] rounded-2xl border border-[var(--border-paper)] shadow-xl overflow-hidden flex flex-col modal-safe-panel"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="px-5 py-3.5 border-b border-[var(--border-paper)] flex items-center justify-between">
-              <h2 className="text-sm font-bold text-[var(--ink-primary)]">
+            <div className="px-5 py-3.5 border-b border-[var(--border-paper)] flex items-center justify-between gap-2">
+              <h2 className="text-base sm:text-sm font-bold text-[var(--ink-primary)] truncate">
                 {preview.label} Preview
               </h2>
               <button
                 type="button"
                 onClick={handleClosePreview}
-                className="min-h-[44px] rounded-xl border border-[var(--border-paper)] px-3.5 text-xs font-semibold text-[var(--ink-primary)] hover:bg-[var(--bg-subtle)] cursor-pointer"
+                className="min-h-[44px] min-w-[44px] rounded-xl border border-[var(--border-paper)] px-3.5 text-sm sm:text-xs font-semibold text-[var(--ink-primary)] hover:bg-[var(--bg-subtle)] cursor-pointer shrink-0"
               >
                 Close
               </button>
@@ -358,13 +358,13 @@ export default function ApplicationDetail() {
                 <iframe
                   title={`${preview.label} PDF preview`}
                   src={preview.url}
-                  className="w-full h-[70vh] rounded border border-slate-200 bg-white"
+                  className="w-full h-[65dvh] rounded border border-slate-200 bg-white"
                 />
               ) : (
                 <img
                   src={preview.url}
                   alt={preview.label}
-                  className="max-h-[70vh] w-auto rounded border border-slate-200 bg-white object-contain"
+                  className="max-h-[65dvh] max-w-full h-auto w-auto rounded border border-slate-200 bg-white object-contain"
                 />
               )}
             </div>

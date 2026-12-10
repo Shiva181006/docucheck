@@ -35,7 +35,7 @@ export default function CreateApplication() {
   };
 
   return (
-    <div className="min-h-screen bg-[var(--bg-paper)] text-[var(--ink-primary)]">
+    <div className="min-h-dvh overflow-x-clip bg-[var(--bg-paper)] text-[var(--ink-primary)]">
       <Navbar />
 
       <main className="max-w-2xl mx-auto px-4 sm:px-6 py-8">
@@ -64,7 +64,7 @@ export default function CreateApplication() {
 
           <form onSubmit={handleSubmit} className="space-y-6" noValidate>
             <div>
-              <label className="block text-xs font-semibold text-[var(--ink-secondary)] mb-2">
+              <label className="block text-sm font-semibold text-[var(--ink-secondary)] mb-2">
                 Application Type
               </label>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -81,8 +81,8 @@ export default function CreateApplication() {
                           : 'border-[var(--border-paper)] bg-[var(--bg-paper)] hover:border-[var(--brand-teal)]'
                       }`}
                     >
-                      <div className="text-sm font-bold text-[var(--ink-primary)]">{option.label}</div>
-                      <div className="mt-1 text-xs text-[var(--ink-secondary)]">
+                      <div className="text-base sm:text-sm font-bold text-[var(--ink-primary)]">{option.label}</div>
+                      <div className="mt-1 text-sm sm:text-xs text-[var(--ink-secondary)]">
                         {option.description}
                       </div>
                     </button>
@@ -94,7 +94,7 @@ export default function CreateApplication() {
             <div>
               <label
                 htmlFor="title"
-                className="block text-xs font-semibold text-[var(--ink-secondary)] mb-1.5"
+                className="block text-sm font-semibold text-[var(--ink-secondary)] mb-1.5"
               >
                 Application Title
               </label>

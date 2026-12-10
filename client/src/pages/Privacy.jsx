@@ -57,7 +57,7 @@ export default function Privacy() {
   };
 
   return (
-    <div className="min-h-screen bg-[var(--bg-paper)] text-[var(--ink-primary)]">
+    <div className="min-h-dvh overflow-x-clip bg-[var(--bg-paper)] text-[var(--ink-primary)]">
       {isAuthenticated ? (
         <Navbar />
       ) : (
@@ -80,7 +80,7 @@ export default function Privacy() {
               </button>
               <Link
                 to="/login"
-                className="min-h-[44px] inline-flex items-center rounded-xl bg-[var(--brand-teal)] px-4 text-xs font-semibold text-white dark:text-slate-950"
+                className="min-h-[44px] inline-flex items-center rounded-xl bg-[var(--brand-teal)] px-4 text-sm font-semibold text-white dark:text-slate-950"
               >
                 Sign in
               </Link>
@@ -93,18 +93,18 @@ export default function Privacy() {
         {!isAuthenticated && (
           <Link
             to="/"
-            className="min-h-[44px] inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--brand-teal)] hover:underline"
+            className="min-h-[44px] inline-flex items-center gap-1.5 text-sm font-semibold text-[var(--brand-teal)] hover:underline"
           >
             <ArrowLeft className="h-4 w-4" aria-hidden="true" />
             Back to home
           </Link>
         )}
 
-        <div className="bg-[var(--bg-card)] rounded-2xl border border-[var(--border-paper)] shadow-xs p-6 sm:p-8">
-          <p className="text-xs font-bold uppercase tracking-wider text-[var(--brand-teal)]">
+        <div className="bg-[var(--bg-card)] rounded-2xl border border-[var(--border-paper)] shadow-xs p-5 sm:p-8">
+          <p className="text-sm sm:text-xs font-bold uppercase tracking-wider text-[var(--brand-teal)]">
             Privacy &amp; Data Handling
           </p>
-          <h1 className="mt-1 font-display text-2xl font-bold">
+          <h1 className="mt-1 font-display heading-section font-bold">
             How DocuCheck Protects Your Documents
           </h1>
           <p className="mt-2 text-sm text-[var(--ink-secondary)]">
@@ -115,8 +115,8 @@ export default function Privacy() {
 
           <div className="mt-6 grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="rounded-xl border border-[var(--border-paper)] bg-[var(--bg-paper)] p-4">
-              <h2 className="text-sm font-bold">1. What Is Stored</h2>
-              <ul className="mt-2 space-y-1.5 text-xs text-[var(--ink-secondary)] list-disc list-inside">
+              <h2 className="text-base sm:text-sm font-bold">1. What Is Stored</h2>
+              <ul className="mt-2 space-y-1.5 text-sm sm:text-xs text-[var(--ink-secondary)] list-disc list-inside">
                 <li>
                   Uploaded files are encrypted at rest with <strong>AES-256-GCM</strong> (random
                   12-byte IV per file) under random UUID filenames—original filenames are never
@@ -135,8 +135,8 @@ export default function Privacy() {
             </div>
 
             <div className="rounded-xl border border-[var(--border-paper)] bg-[var(--bg-paper)] p-4">
-              <h2 className="text-sm font-bold">2. Retention Period</h2>
-              <ul className="mt-2 space-y-1.5 text-xs text-[var(--ink-secondary)] list-disc list-inside">
+              <h2 className="text-base sm:text-sm font-bold">2. Retention Period</h2>
+              <ul className="mt-2 space-y-1.5 text-sm sm:text-xs text-[var(--ink-secondary)] list-disc list-inside">
                 <li>
                   An automated hourly cleanup job permanently deletes encrypted files, document
                   records, and verification reports older than the configured retention period
@@ -154,8 +154,8 @@ export default function Privacy() {
             </div>
 
             <div className="rounded-xl border border-[var(--border-paper)] bg-[var(--bg-paper)] p-4">
-              <h2 className="text-sm font-bold">3. What Is Sent to Google Gemini</h2>
-              <ul className="mt-2 space-y-1.5 text-xs text-[var(--ink-secondary)] list-disc list-inside">
+              <h2 className="text-base sm:text-sm font-bold">3. What Is Sent to Google Gemini</h2>
+              <ul className="mt-2 space-y-1.5 text-sm sm:text-xs text-[var(--ink-secondary)] list-disc list-inside">
                 <li>
                   <strong>Extraction:</strong> When you click <em>Extract details</em>, the
                   decrypted image or PDF is sent inline to Gemini solely to extract structured JSON
@@ -170,10 +170,10 @@ export default function Privacy() {
             </div>
 
             <div className="rounded-xl border border-amber-300 dark:border-amber-800 bg-amber-50 dark:bg-amber-950/60 p-4">
-              <h2 className="text-sm font-bold text-amber-900 dark:text-amber-200">
+              <h2 className="text-base sm:text-sm font-bold text-amber-900 dark:text-amber-200">
                 4. Free-Tier AI Data-Use Caveat
               </h2>
-              <p className="mt-2 text-xs text-amber-900 dark:text-amber-200 leading-relaxed">
+              <p className="mt-2 text-sm sm:text-xs text-amber-900 dark:text-amber-200 leading-relaxed">
                 When running on a <strong>Google Gemini API free-tier key</strong>, Google&apos;s
                 free-tier API terms may allow submitted prompts and images to be logged or used for
                 product improvement/human review. For that reason,{' '}
@@ -216,7 +216,7 @@ export default function Privacy() {
               <div>
                 <label
                   htmlFor="delete-password"
-                  className="block text-xs font-semibold text-[var(--ink-secondary)] mb-1.5"
+                  className="block text-sm font-semibold text-[var(--ink-secondary)] mb-1.5"
                 >
                   Confirm your password
                 </label>
@@ -234,12 +234,12 @@ export default function Privacy() {
                 />
               </div>
 
-              <label className="flex items-start gap-2.5 text-xs text-[var(--ink-secondary)] cursor-pointer min-h-[44px] py-1">
+              <label className="flex items-start gap-2.5 text-sm text-[var(--ink-secondary)] cursor-pointer min-h-[44px] py-1">
                 <input
                   type="checkbox"
                   checked={deleteAccount}
                   onChange={(e) => setDeleteAccount(e.target.checked)}
-                  className="mt-0.5 h-4 w-4 rounded border-[var(--border-paper)]"
+                  className="mt-1 h-4 w-4 rounded border-[var(--border-paper)]"
                 />
                 <span>
                   Also permanently delete my user account (you will be signed out immediately).
@@ -249,7 +249,7 @@ export default function Privacy() {
               <button
                 type="submit"
                 disabled={deleting}
-                className="min-h-[44px] rounded-xl bg-[var(--stamp-red)] px-4 py-2.5 text-xs font-semibold text-white shadow-sm hover:opacity-90 disabled:opacity-60 cursor-pointer"
+                className="min-h-[44px] rounded-xl bg-[var(--stamp-red)] px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:opacity-90 disabled:opacity-60 cursor-pointer"
               >
                 {deleting ? 'Deleting all data...' : 'Delete All My Data'}
               </button>
@@ -257,7 +257,7 @@ export default function Privacy() {
           </div>
         ) : (
           <div className="bg-[var(--bg-card)] rounded-2xl border border-[var(--border-paper)] p-6 text-sm text-[var(--ink-secondary)]">
-            <Link to="/login" className="font-semibold text-[var(--brand-teal)] hover:underline">
+            <Link to="/login" className="touch-target-inline font-semibold text-[var(--brand-teal)] hover:underline">
               Sign in
             </Link>{' '}
             to manage your applications or immediately delete all your stored data.

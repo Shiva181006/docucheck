@@ -249,7 +249,7 @@ export default function ReportDashboard({
             </svg>
             <div className="absolute inset-0 flex flex-col items-center justify-center">
               <span className={`font-display text-xl font-bold ${scoreStyle.text}`}>{score}</span>
-              <span className="text-[10px] font-medium text-[var(--ink-secondary)] uppercase">
+              <span className="text-[11px] font-medium text-[var(--ink-secondary)] uppercase">
                 / 100
               </span>
             </div>
@@ -258,7 +258,7 @@ export default function ReportDashboard({
           <div>
             <div className="flex flex-wrap items-center gap-2">
               <h2 className="font-display text-lg font-bold">Readiness Report</h2>
-              <span className={`text-xs font-semibold ${scoreStyle.text}`}>
+              <span className={`text-sm sm:text-xs font-semibold ${scoreStyle.text}`}>
                 {scoreStyle.label}
               </span>
               {scoreDelta !== null && (
@@ -280,7 +280,7 @@ export default function ReportDashboard({
               )}
             </div>
 
-            <p className="text-xs text-[var(--ink-secondary)] mt-1">
+            <p className="text-sm sm:text-xs text-[var(--ink-secondary)] mt-1">
               Generated {new Date(report.generatedAt).toLocaleString()} &middot; Latest 5 reports
               saved
             </p>
@@ -314,7 +314,7 @@ export default function ReportDashboard({
             <button
               type="button"
               onClick={() => setLanguage('en')}
-              className={`min-h-[40px] rounded-lg px-3 text-xs font-semibold transition-colors cursor-pointer ${
+              className={`min-h-[44px] min-w-[44px] rounded-lg px-3 text-sm sm:text-xs font-semibold transition-colors cursor-pointer ${
                 language === 'en'
                   ? 'bg-[var(--bg-card)] text-[var(--brand-teal)] shadow-xs'
                   : 'text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]'
@@ -325,7 +325,7 @@ export default function ReportDashboard({
             <button
               type="button"
               onClick={() => setLanguage('hi')}
-              className={`min-h-[40px] rounded-lg px-3 text-xs font-semibold transition-colors cursor-pointer ${
+              className={`min-h-[44px] min-w-[44px] rounded-lg px-3 text-sm sm:text-xs font-semibold transition-colors cursor-pointer ${
                 language === 'hi'
                   ? 'bg-[var(--bg-card)] text-[var(--brand-teal)] shadow-xs'
                   : 'text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]'
@@ -339,7 +339,7 @@ export default function ReportDashboard({
             type="button"
             disabled={checking}
             onClick={onRecheck}
-            className="min-h-[44px] rounded-xl bg-[var(--brand-teal)] px-4 text-xs font-semibold text-white dark:text-slate-950 shadow-sm hover:bg-[var(--brand-teal-hover)] disabled:opacity-60 cursor-pointer"
+            className="min-h-[44px] rounded-xl bg-[var(--brand-teal)] px-4 text-sm sm:text-xs font-semibold text-white dark:text-slate-950 shadow-sm hover:bg-[var(--brand-teal-hover)] disabled:opacity-60 cursor-pointer"
           >
             {checking ? 'Re-checking...' : 'Re-check'}
           </button>
@@ -348,7 +348,7 @@ export default function ReportDashboard({
             type="button"
             disabled={downloadingChecklist || checking}
             onClick={handleDownloadChecklist}
-            className="min-h-[44px] rounded-xl border border-[var(--border-paper)] bg-[var(--bg-paper)] px-3.5 text-xs font-semibold text-[var(--ink-primary)] hover:border-[var(--brand-teal)] disabled:opacity-60 cursor-pointer"
+            className="min-h-[44px] rounded-xl border border-[var(--border-paper)] bg-[var(--bg-paper)] px-3.5 text-sm sm:text-xs font-semibold text-[var(--ink-primary)] hover:border-[var(--brand-teal)] disabled:opacity-60 cursor-pointer"
           >
             {downloadingChecklist ? 'Generating PDF...' : 'Download checklist'}
           </button>
@@ -358,7 +358,7 @@ export default function ReportDashboard({
               type="button"
               disabled={downloadingAffidavit || checking}
               onClick={handleDownloadAffidavit}
-              className="min-h-[44px] rounded-xl border border-amber-300 dark:border-amber-800 bg-amber-50 dark:bg-amber-950/70 px-3.5 text-xs font-semibold text-amber-900 dark:text-amber-200 hover:opacity-90 disabled:opacity-60 cursor-pointer"
+              className="min-h-[44px] rounded-xl border border-amber-300 dark:border-amber-800 bg-amber-50 dark:bg-amber-950/70 px-3.5 text-sm sm:text-xs font-semibold text-amber-900 dark:text-amber-200 hover:opacity-90 disabled:opacity-60 cursor-pointer"
             >
               {downloadingAffidavit ? 'Generating draft...' : 'Download affidavit draft'}
             </button>
@@ -369,7 +369,7 @@ export default function ReportDashboard({
       {pdfError && (
         <div
           role="alert"
-          className="mt-4 rounded-xl border border-red-300 dark:border-red-800 bg-[var(--stamp-red-soft)] px-4 py-2.5 text-xs text-[var(--stamp-red)]"
+          className="mt-4 rounded-xl border border-red-300 dark:border-red-800 bg-[var(--stamp-red-soft)] px-4 py-2.5 text-sm sm:text-xs text-[var(--stamp-red)]"
         >
           {pdfError}
         </div>
@@ -377,7 +377,7 @@ export default function ReportDashboard({
 
       {/* Loading / Fallback / Error Banners */}
       {loadingExplain && (
-        <div className="mt-4 flex items-center gap-2 rounded-xl border border-[var(--border-paper)] bg-[var(--brand-teal-soft)] px-4 py-2.5 text-xs font-semibold text-[var(--brand-teal)]">
+        <div className="mt-4 flex items-center gap-2 rounded-xl border border-[var(--border-paper)] bg-[var(--brand-teal-soft)] px-4 py-2.5 text-sm sm:text-xs font-semibold text-[var(--brand-teal)]">
           <span className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-[var(--brand-teal)] border-t-transparent" />
           Loading {language === 'hi' ? 'Hindi' : 'English'} explanations and fix steps...
         </div>
@@ -386,7 +386,7 @@ export default function ReportDashboard({
       {activeExplainData?.usedFallback && (
         <div
           role="status"
-          className="mt-4 rounded-xl border border-amber-300 dark:border-amber-800 bg-amber-50 dark:bg-amber-950/60 px-4 py-2.5 text-xs text-amber-900 dark:text-amber-200"
+          className="mt-4 rounded-xl border border-amber-300 dark:border-amber-800 bg-amber-50 dark:bg-amber-950/60 px-4 py-2.5 text-sm sm:text-xs text-amber-900 dark:text-amber-200"
         >
           <strong>Fallback Guidance Active:</strong> Live AI explanation was temporarily unavailable
           or rate-limited, so verified built-in guidance is shown below.
@@ -396,7 +396,7 @@ export default function ReportDashboard({
       {explainError && (
         <div
           role="alert"
-          className="mt-4 rounded-xl border border-red-300 dark:border-red-800 bg-[var(--stamp-red-soft)] px-4 py-2.5 text-xs text-[var(--stamp-red)] flex items-center justify-between gap-3"
+          className="mt-4 rounded-xl border border-red-300 dark:border-red-800 bg-[var(--stamp-red-soft)] px-4 py-2.5 text-sm sm:text-xs text-[var(--stamp-red)] flex items-center justify-between gap-3"
         >
           <span>{explainError}</span>
           <button
@@ -408,7 +408,7 @@ export default function ReportDashboard({
                 return copy;
               })
             }
-            className="min-h-[36px] rounded-lg border border-red-300 bg-[var(--bg-card)] px-2.5 text-[11px] font-semibold text-[var(--stamp-red)] cursor-pointer"
+            className="min-h-[44px] min-w-[44px] rounded-xl border border-red-300 bg-[var(--bg-card)] px-3 text-sm sm:text-xs font-semibold text-[var(--stamp-red)] cursor-pointer"
           >
             Retry
           </button>
@@ -459,13 +459,13 @@ export default function ReportDashboard({
                         <p className="text-sm text-[var(--ink-primary)]">{issue.details}</p>
                       </div>
 
-                      <span className="shrink-0 text-xs font-semibold text-[var(--brand-teal)] mt-1">
+                      <span className="shrink-0 text-sm sm:text-xs font-semibold text-[var(--brand-teal)] mt-1">
                         {isExpanded ? 'Hide guide ▲' : 'Fix guide ▼'}
                       </span>
                     </button>
 
                     {isExpanded && (
-                      <div className="px-4 pb-4 pt-3 border-t border-[var(--border-paper)] bg-[var(--bg-card)]/90 rounded-b-xl space-y-3 text-xs text-[var(--ink-secondary)]">
+                      <div className="px-4 pb-4 pt-3 border-t border-[var(--border-paper)] bg-[var(--bg-card)]/90 rounded-b-xl space-y-3 text-sm sm:text-xs text-[var(--ink-secondary)]">
                         {loadingExplain && !explainItem ? (
                           <p>Fetching fix guidance...</p>
                         ) : explainItem ? (

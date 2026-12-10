@@ -19,7 +19,7 @@ export default function FaqSection({ copy }) {
           <p className="text-xs font-bold uppercase tracking-wider text-[var(--brand-teal)]">
             {copy.eyebrow}
           </p>
-          <h2 className="mt-2 font-display text-2xl sm:text-3xl font-bold text-[var(--ink-primary)]">
+          <h2 className="mt-2 font-display heading-section font-bold text-[var(--ink-primary)]">
             {copy.title}
           </h2>
         </div>

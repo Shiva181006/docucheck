@@ -225,10 +225,10 @@ export default function DocumentUploadCard({
       <div>
         <div className="flex items-start justify-between gap-2">
           <div>
-            <h3 className="font-display text-sm font-bold text-[var(--ink-primary)]">
+            <h3 className="font-display text-base sm:text-sm font-bold text-[var(--ink-primary)]">
               {meta.label}
             </h3>
-            <p className="text-xs text-[var(--ink-secondary)] mt-0.5">{meta.hint}</p>
+            <p className="text-sm sm:text-xs text-[var(--ink-secondary)] mt-0.5">{meta.hint}</p>
           </div>
 
           <div className="flex flex-wrap items-center justify-end gap-1.5">
@@ -284,12 +284,12 @@ export default function DocumentUploadCard({
           />
 
           {uploading ? (
-            <div className="flex items-center justify-center gap-2 py-1 text-xs font-semibold text-[var(--brand-teal)]">
+            <div className="flex items-center justify-center gap-2 py-1 text-sm sm:text-xs font-semibold text-[var(--brand-teal)]">
               <span className="h-4 w-4 animate-spin rounded-full border-2 border-[var(--brand-teal)] border-t-transparent" />
               Encrypting &amp; uploading...
             </div>
           ) : document ? (
-            <div className="text-xs text-[var(--ink-secondary)]">
+            <div className="text-sm sm:text-xs text-[var(--ink-secondary)]">
               <p className="font-semibold text-[var(--ink-primary)]">
                 Drop a new file or click to replace
               </p>
@@ -299,7 +299,7 @@ export default function DocumentUploadCard({
               </p>
             </div>
           ) : (
-            <div className="text-xs text-[var(--ink-secondary)]">
+            <div className="text-sm sm:text-xs text-[var(--ink-secondary)]">
               <p className="font-semibold text-[var(--brand-teal)]">
                 Click to upload or drag &amp; drop
               </p>
@@ -310,28 +310,28 @@ export default function DocumentUploadCard({
 
         {/* Summary preview of extracted/verified fields */}
         {hasExtractedData && (
-          <div className="mt-3 rounded-xl border border-[var(--border-paper)] bg-[var(--bg-paper)] px-3 py-2 text-xs text-[var(--ink-secondary)] space-y-1">
+          <div className="mt-3 rounded-xl border border-[var(--border-paper)] bg-[var(--bg-paper)] px-3 py-2 text-sm sm:text-xs text-[var(--ink-secondary)] space-y-1">
             <div className="flex items-center justify-between gap-2">
               <span className="font-semibold text-[var(--ink-primary)]">
                 {document.extractedFields.fullName || 'Name not extracted'}
               </span>
               {typeof document.confidence === 'number' && (
-                <span className="text-[11px]">
+                <span className="text-xs sm:text-[11px]">
                   {Math.round(document.confidence * 100)}% AI conf.
                 </span>
               )}
             </div>
             {document.extractedFields.dob && (
-              <p className="text-[11px]">DOB: {document.extractedFields.dob}</p>
+              <p className="text-sm sm:text-[11px]">DOB: {document.extractedFields.dob}</p>
             )}
             {document.extractedFields.documentNumber && (
-              <p className="text-[11px]">No: {document.extractedFields.documentNumber}</p>
+              <p className="text-sm sm:text-[11px]">No: {document.extractedFields.documentNumber}</p>
             )}
           </div>
         )}
 
         {infoMessage && (
-          <div className="mt-3 rounded-xl border border-[var(--border-paper)] bg-[var(--bg-subtle)] px-3 py-2 text-xs text-[var(--ink-secondary)]">
+          <div className="mt-3 rounded-xl border border-[var(--border-paper)] bg-[var(--bg-subtle)] px-3 py-2 text-sm sm:text-xs text-[var(--ink-secondary)]">
             {infoMessage}
           </div>
         )}
@@ -339,7 +339,7 @@ export default function DocumentUploadCard({
         {error && (
           <div
             role="alert"
-            className="mt-3 rounded-xl border border-red-300 dark:border-red-800 bg-[var(--stamp-red-soft)] px-3 py-2 text-xs text-[var(--stamp-red)]"
+            className="mt-3 rounded-xl border border-red-300 dark:border-red-800 bg-[var(--stamp-red-soft)] px-3 py-2 text-sm sm:text-xs text-[var(--stamp-red)]"
           >
             {error}
           </div>
@@ -350,10 +350,10 @@ export default function DocumentUploadCard({
         <div className="mt-4 pt-3 border-t border-[var(--border-paper)] space-y-2.5">
           {isNonExtractable ? (
             <div className="space-y-2 rounded-xl border border-[var(--border-paper)] bg-[var(--bg-paper)] p-3">
-              <div className="flex items-center justify-between gap-2">
+              <div className="flex flex-wrap items-center justify-between gap-2">
                 <label
                   htmlFor={`spec-profile-${meta.docType}`}
-                  className="text-[11px] font-semibold text-[var(--ink-secondary)]"
+                  className="text-sm sm:text-xs font-semibold text-[var(--ink-secondary)]"
                 >
                   Portal spec (Example)
                 </label>
@@ -365,7 +365,7 @@ export default function DocumentUploadCard({
                     setSpecProfile(e.target.value);
                     setSpecResult(null);
                   }}
-                  className="min-h-[36px] rounded-lg border border-[var(--border-paper)] bg-[var(--bg-card)] px-2 py-1 text-[11px] text-[var(--ink-primary)]"
+                  className="min-h-[44px] rounded-xl border border-[var(--border-paper)] bg-[var(--bg-card)] px-2.5 py-1.5 text-sm sm:text-xs text-[var(--ink-primary)]"
                 >
                   {APPLICATION_TYPE_OPTIONS.map((opt) => (
                     <option key={opt.value} value={opt.value}>
@@ -380,7 +380,7 @@ export default function DocumentUploadCard({
                   type="button"
                   disabled={busy}
                   onClick={handleValidateSpecClick}
-                  className="min-h-[44px] flex-1 rounded-xl border border-[var(--border-paper)] bg-[var(--bg-card)] px-2.5 text-xs font-semibold text-[var(--brand-teal)] hover:border-[var(--brand-teal)] disabled:opacity-50 cursor-pointer"
+                  className="min-h-[44px] flex-1 rounded-xl border border-[var(--border-paper)] bg-[var(--bg-card)] px-2.5 text-sm sm:text-xs font-semibold text-[var(--brand-teal)] hover:border-[var(--brand-teal)] disabled:opacity-50 cursor-pointer"
                 >
                   {validatingSpec ? 'Checking...' : 'Check spec'}
                 </button>
@@ -388,20 +388,20 @@ export default function DocumentUploadCard({
                   type="button"
                   disabled={busy}
                   onClick={handleResizeDownloadClick}
-                  className="min-h-[44px] flex-1 rounded-xl bg-[var(--brand-teal)] px-2.5 text-xs font-semibold text-white dark:text-slate-950 hover:bg-[var(--brand-teal-hover)] disabled:opacity-50 cursor-pointer"
+                  className="min-h-[44px] flex-1 rounded-xl bg-[var(--brand-teal)] px-2.5 text-sm sm:text-xs font-semibold text-white dark:text-slate-950 hover:bg-[var(--brand-teal-hover)] disabled:opacity-50 cursor-pointer"
                 >
                   {resizing ? 'Resizing...' : 'Resize to fit'}
                 </button>
               </div>
 
               {specResult && (
-                <div className="space-y-1.5 pt-1 text-[11px]">
+                <div className="space-y-1.5 pt-1 text-sm sm:text-xs">
                   <div className="flex items-center justify-between">
                     <span className="font-semibold text-[var(--ink-primary)]">
                       {specResult.valid ? 'Fits example spec' : 'Does not fit spec'}
                     </span>
                     <span
-                      className={`rounded-full px-2 py-0.5 font-semibold ${
+                      className={`rounded-full px-2 py-0.5 text-xs font-semibold ${
                         specResult.valid
                           ? 'bg-emerald-100 text-emerald-900 dark:bg-emerald-950 dark:text-emerald-300'
                           : 'bg-[var(--stamp-red-soft)] text-[var(--stamp-red)]'
@@ -426,7 +426,7 @@ export default function DocumentUploadCard({
                       </span>
                     </div>
                   ))}
-                  <p className="text-[10px] text-[var(--ink-secondary)] leading-snug">
+                  <p className="text-xs sm:text-[11px] text-[var(--ink-secondary)] leading-snug">
                     {specResult.note}
                   </p>
                 </div>
@@ -439,7 +439,7 @@ export default function DocumentUploadCard({
                 disabled={busy}
                 title="Extract structured fields with AI"
                 onClick={handleExtractClick}
-                className="min-h-[44px] flex-1 rounded-xl bg-[var(--brand-teal)] px-3 text-xs font-semibold text-white dark:text-slate-950 hover:bg-[var(--brand-teal-hover)] disabled:opacity-50 disabled:cursor-not-allowed transition-colors cursor-pointer"
+                className="min-h-[44px] flex-1 rounded-xl bg-[var(--brand-teal)] px-3 text-sm sm:text-xs font-semibold text-white dark:text-slate-950 hover:bg-[var(--brand-teal-hover)] disabled:opacity-50 disabled:cursor-not-allowed transition-colors cursor-pointer"
               >
                 {extracting
                   ? 'Extracting...'
@@ -453,7 +453,7 @@ export default function DocumentUploadCard({
                   type="button"
                   disabled={busy}
                   onClick={() => onReview(document, meta.label)}
-                  className="min-h-[44px] rounded-xl border border-[var(--border-paper)] bg-[var(--brand-teal-soft)] px-3 text-xs font-semibold text-[var(--brand-teal)] hover:opacity-90 disabled:opacity-50 cursor-pointer"
+                  className="min-h-[44px] rounded-xl border border-[var(--border-paper)] bg-[var(--brand-teal-soft)] px-3 text-sm sm:text-xs font-semibold text-[var(--brand-teal)] hover:opacity-90 disabled:opacity-50 cursor-pointer"
                 >
                   {document.userVerified ? 'Edit fields' : 'Review & Confirm'}
                 </button>
@@ -462,13 +462,13 @@ export default function DocumentUploadCard({
           )}
 
           {/* File preview / download / delete actions */}
-          <div className="flex items-center justify-between gap-2">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2">
               <button
                 type="button"
                 disabled={busy}
                 onClick={handlePreviewClick}
-                className="min-h-[44px] rounded-xl border border-[var(--border-paper)] bg-[var(--bg-paper)] px-3 text-xs font-medium text-[var(--ink-primary)] hover:border-[var(--brand-teal)] disabled:opacity-50 cursor-pointer"
+                className="min-h-[44px] rounded-xl border border-[var(--border-paper)] bg-[var(--bg-paper)] px-3 text-sm sm:text-xs font-medium text-[var(--ink-primary)] hover:border-[var(--brand-teal)] disabled:opacity-50 cursor-pointer"
               >
                 {loadingFile ? 'Loading...' : 'Preview'}
               </button>
@@ -476,7 +476,7 @@ export default function DocumentUploadCard({
                 type="button"
                 disabled={busy}
                 onClick={handleDownloadClick}
-                className="min-h-[44px] rounded-xl border border-[var(--border-paper)] bg-[var(--bg-paper)] px-3 text-xs font-medium text-[var(--ink-primary)] hover:border-[var(--brand-teal)] disabled:opacity-50 cursor-pointer"
+                className="min-h-[44px] rounded-xl border border-[var(--border-paper)] bg-[var(--bg-paper)] px-3 text-sm sm:text-xs font-medium text-[var(--ink-primary)] hover:border-[var(--brand-teal)] disabled:opacity-50 cursor-pointer"
               >
                 Download
               </button>
@@ -486,7 +486,7 @@ export default function DocumentUploadCard({
               type="button"
               disabled={busy}
               onClick={handleDeleteClick}
-              className="min-h-[44px] rounded-xl border border-red-300 dark:border-red-800 bg-[var(--stamp-red-soft)] px-3 text-xs font-semibold text-[var(--stamp-red)] hover:opacity-90 disabled:opacity-50 cursor-pointer"
+              className="min-h-[44px] rounded-xl border border-red-300 dark:border-red-800 bg-[var(--stamp-red-soft)] px-3 text-sm sm:text-xs font-semibold text-[var(--stamp-red)] hover:opacity-90 disabled:opacity-50 cursor-pointer"
             >
               {deleting ? 'Deleting...' : 'Delete'}
             </button>

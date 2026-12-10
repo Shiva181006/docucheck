@@ -33,6 +33,12 @@
   html {
     scroll-behavior: smooth;
     font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    overflow-x: clip;
+  }
+
+  body {
+    overflow-x: clip;
+    overflow-wrap: break-word;
   }
 
   h1,
@@ -62,6 +68,72 @@
     linear-gradient(to bottom, rgba(45, 212, 191, 0.05) 1px, transparent 1px);
 }
 
+/* Subtle layered CSS aurora mesh for Hero */
+@keyframes auroraDrift {
+  0% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(2%, -2%, 0) scale(1.04);
+  }
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.hero-aurora {
+  background:
+    radial-gradient(circle at 18% 20%, rgba(15, 92, 77, 0.14), transparent 48%),
+    radial-gradient(circle at 82% 28%, rgba(217, 119, 6, 0.12), transparent 45%),
+    radial-gradient(circle at 60% 85%, rgba(194, 59, 43, 0.08), transparent 46%);
+  animation: auroraDrift 14s ease-in-out infinite;
+}
+
+.dark .hero-aurora {
+  background:
+    radial-gradient(circle at 18% 20%, rgba(45, 212, 191, 0.14), transparent 48%),
+    radial-gradient(circle at 82% 28%, rgba(245, 158, 11, 0.1), transparent 45%),
+    radial-gradient(circle at 60% 85%, rgba(248, 113, 113, 0.08), transparent 46%);
+}
+
+/* Animated marker underline for Hero keyword */
+@keyframes markerSweep {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+.hero-marker-line {
+  transform-origin: left center;
+  animation: markerSweep 0.8s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* Red squiggly underline for mismatched characters */
+.squiggly-mismatch {
+  text-decoration-line: underline;
+  text-decoration-style: wavy;
+  text-decoration-color: var(--stamp-red);
+  text-underline-offset: 4px;
+}
+
+/* Gentle float for mobile 3D card stack */
+@keyframes gentleFloat {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+.animate-gentle-float {
+  animation: gentleFloat 4.5s ease-in-out infinite;
+}
+
 @keyframes scanSweep {
   0% {
     transform: translateY(0%);
@@ -71,7 +143,7 @@
     opacity: 0.9;
   }
   100% {
-    transform: translateY(180px);
+    transform: translateY(210px);
     opacity: 0.15;
   }
 }
@@ -79,11 +151,11 @@
 @keyframes stampRotateIn {
   0% {
     opacity: 0;
-    transform: scale(1.4) rotate(-20deg);
+    transform: scale(1.45) rotate(-20deg);
   }
   70% {
     opacity: 1;
-    transform: scale(0.95) rotate(-6deg);
+    transform: scale(0.94) rotate(-6deg);
   }
   100% {
     opacity: 1;
@@ -97,6 +169,87 @@
 
 .animate-stamp-in {
   animation: stampRotateIn 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* Button subtle shine effect */
+.btn-shine {
+  position: relative;
+  overflow: hidden;
+}
+
+.btn-shine::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -120%;
+  width: 75%;
+  height: 100%;
+  background: linear-gradient(
+    120deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.25) 50%,
+    transparent 100%
+  );
+  transition: left 0.55s ease;
+  pointer-events: none;
+}
+
+.btn-shine:hover::after {
+  left: 140%;
+}
+
+/* Desktop cursor-follow spotlight glow on Bento cards */
+@media (hover: hover) and (pointer: fine) {
+  .spotlight-card {
+    position: relative;
+  }
+
+  .spotlight-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.25s ease;
+    background: radial-gradient(
+      320px circle at var(--spot-x, 50%) var(--spot-y, 50%),
+      rgba(15, 92, 77, 0.1),
+      transparent 70%
+    );
+  }
+
+  .dark .spotlight-card::before {
+    background: radial-gradient(
+      320px circle at var(--spot-x, 50%) var(--spot-y, 50%),
+      rgba(45, 212, 191, 0.14),
+      transparent 70%
+    );
+  }
+
+  .spotlight-card:hover::before {
+    opacity: 1;
+  }
+}
+
+/* Pausable horizontal marquee */
+@keyframes marqueeScroll {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.marquee-track {
+  display: flex;
+  width: max-content;
+  animation: marqueeScroll 34s linear infinite;
+}
+
+.marquee-track.is-paused {
+  animation-play-state: paused;
 }
 
 .reveal-section {
@@ -115,9 +268,17 @@
     scroll-behavior: auto;
   }
 
+  .hero-aurora,
+  .hero-marker-line,
+  .animate-gentle-float,
   .animate-scan-sweep,
-  .animate-stamp-in {
+  .animate-stamp-in,
+  .marquee-track {
     animation: none !important;
+  }
+
+  .btn-shine::after {
+    display: none;
   }
 
   .reveal-section {
@@ -125,4 +286,46 @@
     transform: none !important;
     transition: none !important;
   }
+}
+
+/* Accessible >=44x44 touch hit area for compact inline links/buttons without altering prose flow */
+.touch-target-inline {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.touch-target-inline::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  min-width: 44px;
+  min-height: 44px;
+  width: 100%;
+  height: 100%;
+}
+
+/* Fluid typography for hero and section headings */
+.heading-hero {
+  font-size: clamp(1.9rem, 5.2vw, 3.35rem);
+  line-height: 1.08;
+}
+
+.heading-section {
+  font-size: clamp(1.45rem, 3.2vw, 1.95rem);
+  line-height: 1.2;
+}
+
+/* Modal viewport containment with safe-area padding for notched devices */
+.modal-safe-backdrop {
+  padding-top: max(1rem, env(safe-area-inset-top));
+  padding-right: max(1rem, env(safe-area-inset-right));
+  padding-bottom: max(1rem, env(safe-area-inset-bottom));
+  padding-left: max(1rem, env(safe-area-inset-left));
+}
+
+.modal-safe-panel {
+  max-height: calc(100dvh - 2rem);
 }

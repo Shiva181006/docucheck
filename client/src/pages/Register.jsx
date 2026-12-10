@@ -79,7 +79,7 @@ export default function Register() {
         <div>
           <label
             htmlFor="name"
-            className="block text-xs font-semibold text-[var(--ink-secondary)] mb-1.5"
+            className="block text-sm font-semibold text-[var(--ink-secondary)] mb-1.5"
           >
             Full name
           </label>
@@ -99,7 +99,7 @@ export default function Register() {
         <div>
           <label
             htmlFor="email"
-            className="block text-xs font-semibold text-[var(--ink-secondary)] mb-1.5"
+            className="block text-sm font-semibold text-[var(--ink-secondary)] mb-1.5"
           >
             Email address
           </label>
@@ -119,7 +119,7 @@ export default function Register() {
         <div>
           <label
             htmlFor="password"
-            className="block text-xs font-semibold text-[var(--ink-secondary)] mb-1.5"
+            className="block text-sm font-semibold text-[var(--ink-secondary)] mb-1.5"
           >
             Password
           </label>
@@ -139,12 +139,12 @@ export default function Register() {
               type="button"
               onClick={() => setShowPassword((prev) => !prev)}
               aria-label={showPassword ? 'Hide password' : 'Show password'}
-              className="absolute right-1 top-1/2 -translate-y-1/2 min-h-[40px] min-w-[40px] flex items-center justify-center rounded-lg text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] cursor-pointer"
+              className="absolute right-0.5 top-1/2 -translate-y-1/2 min-h-[44px] min-w-[44px] flex items-center justify-center rounded-lg text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] cursor-pointer"
             >
               {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
             </button>
           </div>
-          <p className="mt-1 text-xs text-[var(--ink-secondary)]">Minimum 8 characters.</p>
+          <p className="mt-1 text-sm text-[var(--ink-secondary)]">Minimum 8 characters.</p>
         </div>
 
         <button
@@ -158,7 +158,7 @@ export default function Register() {
 
       <p className="mt-6 text-center text-sm text-[var(--ink-secondary)]">
         Already have an account?{' '}
-        <Link to="/login" className="font-semibold text-[var(--brand-teal)] hover:underline">
+        <Link to="/login" className="touch-target-inline font-semibold text-[var(--brand-teal)] hover:underline">
           Sign in
         </Link>
       </p>

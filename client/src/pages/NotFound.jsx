@@ -3,7 +3,7 @@ import { ArrowLeft, Stamp } from 'lucide-react';
 
 export default function NotFound() {
   return (
-    <div className="min-h-screen bg-[var(--bg-paper)] text-[var(--ink-primary)] flex items-center justify-center px-4">
+    <div className="min-h-dvh overflow-x-clip bg-[var(--bg-paper)] text-[var(--ink-primary)] flex items-center justify-center px-4">
       <div className="max-w-md w-full rounded-3xl border border-[var(--border-paper)] bg-[var(--bg-card)] p-8 text-center shadow-sm">
         <div className="mx-auto h-14 w-14 rounded-full border-2 border-dashed border-[var(--stamp-red)] bg-[var(--stamp-red-soft)] text-[var(--stamp-red)] flex items-center justify-center">
           <Stamp className="h-6 w-6" aria-hidden="true" />

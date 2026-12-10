@@ -12,11 +12,11 @@ export default function AuthShell({ children }) {
   const { isDark, toggleTheme } = useTheme();
 
   return (
-    <div className="min-h-screen bg-[var(--bg-paper)] text-[var(--ink-primary)] grid grid-cols-1 lg:grid-cols-12">
+    <div className="min-h-dvh overflow-x-clip bg-[var(--bg-paper)] text-[var(--ink-primary)] grid grid-cols-1 lg:grid-cols-12">
       {/* Desktop Left Brand Panel */}
       <aside className="hidden lg:flex lg:col-span-5 flex-col justify-between bg-[var(--brand-teal)] text-white dark:text-slate-950 p-10 relative overflow-hidden">
         <div>
-          <Link to="/" className="inline-flex items-center gap-2.5">
+          <Link to="/" className="min-h-[44px] inline-flex items-center gap-2.5">
             <span className="h-10 w-10 rounded-full border-2 border-white/60 dark:border-slate-950/40 bg-white/15 flex items-center justify-center">
               <Stamp className="h-5 w-5" aria-hidden="true" />
             </span>
@@ -49,7 +49,7 @@ export default function AuthShell({ children }) {
             className="h-20 w-20 rounded-full border-2 border-dashed border-white/70 dark:border-slate-950/50 flex flex-col items-center justify-center -rotate-12 shrink-0"
           >
             <CheckCircle2 className="h-5 w-5" />
-            <span className="text-[10px] font-extrabold tracking-widest uppercase mt-0.5">
+            <span className="text-[11px] font-extrabold tracking-widest uppercase mt-0.5">
               READY
             </span>
           </div>
@@ -61,7 +61,7 @@ export default function AuthShell({ children }) {
         <div className="flex items-center justify-between gap-3 max-w-md w-full mx-auto">
           <Link
             to="/"
-            className="min-h-[44px] inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--ink-secondary)] hover:text-[var(--brand-teal)]"
+            className="min-h-[44px] inline-flex items-center gap-1.5 text-sm font-semibold text-[var(--ink-secondary)] hover:text-[var(--brand-teal)]"
           >
             <ArrowLeft className="h-4 w-4" aria-hidden="true" />
             Back to home
@@ -93,8 +93,11 @@ export default function AuthShell({ children }) {
           </div>
         </div>
 
-        <div className="text-center text-xs text-[var(--ink-secondary)]">
-          <Link to="/privacy" className="underline hover:text-[var(--brand-teal)] py-2 inline-block">
+        <div className="text-center text-sm text-[var(--ink-secondary)]">
+          <Link
+            to="/privacy"
+            className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center px-3 underline hover:text-[var(--brand-teal)]"
+          >
             Privacy &amp; Data Policy
           </Link>
         </div>

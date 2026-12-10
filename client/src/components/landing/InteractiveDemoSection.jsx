@@ -78,19 +78,19 @@ export default function InteractiveDemoSection({ copy }) {
             <p className="text-xs font-bold uppercase tracking-wider text-[var(--brand-teal)]">
               {copy.eyebrow}
             </p>
-            <h2 className="mt-1 font-display text-2xl sm:text-3xl font-bold text-[var(--ink-primary)]">
+            <h2 className="mt-1 font-display heading-section font-bold text-[var(--ink-primary)]">
               {copy.title}
             </h2>
             <p className="mt-1 text-sm text-[var(--ink-secondary)]">{copy.subtitle}</p>
           </div>
-          <p className="rounded-xl border border-[var(--border-paper)] bg-[var(--bg-subtle)] px-3.5 py-2 text-xs font-semibold text-[var(--ink-primary)]">
+          <p className="rounded-xl border border-[var(--border-paper)] bg-[var(--bg-subtle)] px-3.5 py-2 text-sm sm:text-xs font-semibold text-[var(--ink-primary)]">
             {copy.note}
           </p>
         </div>
 
         {/* Presets */}
         <div className="mt-5 flex flex-wrap items-center gap-2">
-          <span className="text-xs font-semibold text-[var(--ink-secondary)]">
+          <span className="text-sm sm:text-xs font-semibold text-[var(--ink-secondary)]">
             {copy.presetsLabel}
           </span>
           {PRESETS.map((preset) => (
@@ -103,7 +103,7 @@ export default function InteractiveDemoSection({ copy }) {
                 setDobA(preset.dobA);
                 setDobB(preset.dobB);
               }}
-              className="min-h-[44px] rounded-xl border border-[var(--border-paper)] bg-[var(--bg-paper)] px-3 py-1.5 text-xs font-medium text-[var(--ink-primary)] hover:border-[var(--brand-teal)] transition-colors cursor-pointer"
+              className="min-h-[44px] rounded-xl border border-[var(--border-paper)] bg-[var(--bg-paper)] px-3 py-1.5 text-sm sm:text-xs font-medium text-[var(--ink-primary)] hover:border-[var(--brand-teal)] transition-colors cursor-pointer"
             >
               {preset.label}
             </button>
@@ -116,7 +116,7 @@ export default function InteractiveDemoSection({ copy }) {
             <div>
               <label
                 htmlFor="demo-name-a"
-                className="block text-xs font-semibold text-[var(--ink-secondary)] mb-1.5"
+                className="block text-sm sm:text-xs font-semibold text-[var(--ink-secondary)] mb-1.5"
               >
                 {copy.nameALabel}
               </label>
@@ -132,7 +132,7 @@ export default function InteractiveDemoSection({ copy }) {
             <div>
               <label
                 htmlFor="demo-name-b"
-                className="block text-xs font-semibold text-[var(--ink-secondary)] mb-1.5"
+                className="block text-sm sm:text-xs font-semibold text-[var(--ink-secondary)] mb-1.5"
               >
                 {copy.nameBLabel}
               </label>
@@ -148,7 +148,7 @@ export default function InteractiveDemoSection({ copy }) {
             <div>
               <label
                 htmlFor="demo-dob-a"
-                className="block text-xs font-semibold text-[var(--ink-secondary)] mb-1.5"
+                className="block text-sm sm:text-xs font-semibold text-[var(--ink-secondary)] mb-1.5"
               >
                 {copy.dobALabel}
               </label>
@@ -165,7 +165,7 @@ export default function InteractiveDemoSection({ copy }) {
             <div>
               <label
                 htmlFor="demo-dob-b"
-                className="block text-xs font-semibold text-[var(--ink-secondary)] mb-1.5"
+                className="block text-sm sm:text-xs font-semibold text-[var(--ink-secondary)] mb-1.5"
               >
                 {copy.dobBLabel}
               </label>
@@ -183,7 +183,7 @@ export default function InteractiveDemoSection({ copy }) {
           {/* Live Output Panel */}
           <div className="lg:col-span-5 rounded-2xl border border-[var(--border-paper)] bg-[var(--bg-subtle)] p-5 space-y-4">
             <div>
-              <div className="flex items-center justify-between text-xs font-bold mb-1.5">
+              <div className="flex items-center justify-between text-sm sm:text-xs font-bold mb-1.5">
                 <span className="text-[var(--ink-secondary)]">{copy.readinessLabel}</span>
                 <span className="font-display text-base text-[var(--ink-primary)]">
                   {result.readinessScore}/100
@@ -199,7 +199,7 @@ export default function InteractiveDemoSection({ copy }) {
 
             <div className="rounded-xl border border-[var(--border-paper)] bg-[var(--bg-card)] p-3.5">
               <div className="flex items-center justify-between gap-2">
-                <span className="text-xs font-semibold text-[var(--ink-secondary)]">Name Check</span>
+                <span className="text-sm sm:text-xs font-semibold text-[var(--ink-secondary)]">Name Check</span>
                 <span
                   className={`inline-flex rounded-full border px-2.5 py-0.5 text-xs font-semibold ${statusBadgeStyle(
                     result.nameResult.status
@@ -208,14 +208,14 @@ export default function InteractiveDemoSection({ copy }) {
                   {result.nameResult.label}
                 </span>
               </div>
-              <p className="mt-1.5 text-xs text-[var(--ink-secondary)]">
+              <p className="mt-1.5 text-sm sm:text-xs text-[var(--ink-secondary)]">
                 {result.nameResult.reason}
               </p>
             </div>
 
             <div className="rounded-xl border border-[var(--border-paper)] bg-[var(--bg-card)] p-3.5">
               <div className="flex items-center justify-between gap-2">
-                <span className="text-xs font-semibold text-[var(--ink-secondary)]">DOB Check</span>
+                <span className="text-sm sm:text-xs font-semibold text-[var(--ink-secondary)]">DOB Check</span>
                 <span
                   className={`inline-flex rounded-full border px-2.5 py-0.5 text-xs font-semibold ${statusBadgeStyle(
                     result.dateResult.status
@@ -224,7 +224,7 @@ export default function InteractiveDemoSection({ copy }) {
                   {result.dateResult.label}
                 </span>
               </div>
-              <p className="mt-1.5 text-xs text-[var(--ink-secondary)]">
+              <p className="mt-1.5 text-sm sm:text-xs text-[var(--ink-secondary)]">
                 {result.dateResult.reason}
               </p>
             </div>

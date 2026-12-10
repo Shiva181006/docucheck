@@ -17,6 +17,7 @@ server/storage/
 # Build outputs
 client/dist/
 dist/
+client/.responsive-report/
 
 # Logs & OS files
 *.log

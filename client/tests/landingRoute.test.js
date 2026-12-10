@@ -81,7 +81,9 @@ test('renders Landing page at "/" and NotFound page at unknown routes', async ()
     );
 
   const landingHtml = renderAt('/');
-  assert.ok(landingHtml.includes('Catch document mistakes before the government does'));
+  assert.ok(landingHtml.includes('Catch document mistakes'));
+  assert.ok(landingHtml.includes('before the government does'));
+  assert.ok(landingHtml.includes('Free to try | No real documents needed | English and Hindi'));
   assert.ok(landingHtml.includes('This demo runs in your browser. Nothing is uploaded.'));
   assert.ok(landingHtml.includes('Use dummy documents only. Free-tier AI may use submitted content.'));
   assert.ok(landingHtml.includes('href="/login"'));
@@ -90,4 +92,57 @@ test('renders Landing page at "/" and NotFound page at unknown routes', async ()
   const notFoundHtml = renderAt('/does-not-exist');
   assert.ok(notFoundHtml.includes('404'));
   assert.ok(notFoundHtml.includes('Back to home'));
+});
+
+test('renders Phase 8B recruiter showcase, preview tabs, slider, and marquee', async () => {
+  const { ThemeProvider, AuthProvider, ToastProvider, Landing } = await loadTestHarness();
+
+  const html = renderToString(
+    React.createElement(
+      StaticRouter,
+      { location: '/' },
+      React.createElement(
+        ThemeProvider,
+        null,
+        React.createElement(
+          AuthProvider,
+          null,
+          React.createElement(ToastProvider, null, React.createElement(Landing))
+        )
+      )
+    )
+  );
+
+  const normalizedHtml = html.replace(/<!-- -->/g, '');
+  assert.ok(normalizedHtml.includes('Recruiter view'));
+  assert.ok(normalizedHtml.includes('#under-the-hood'));
+  assert.ok(normalizedHtml.includes('See it in action'));
+  assert.ok(normalizedHtml.includes('Before vs After'));
+  assert.ok(normalizedHtml.includes('Scholarship (rules built-in)'));
+  assert.ok(normalizedHtml.includes('Exam (example rules)'));
+  assert.ok(normalizedHtml.includes('Architecture &amp; engineering decisions'));
+  assert.ok(normalizedHtml.includes('53 server tests + 9 client tests'));
+  assert.ok(normalizedHtml.includes('View source on GitHub'));
+  assert.ok(normalizedHtml.includes('Try the live demo'));
+  assert.ok(normalizedHtml.includes('Built by [Your Name]'));
+});
+
+test('App route suspense fallback and PROJECT_CONFIG remain consistent', async () => {
+  const { ThemeProvider, AuthProvider, ToastProvider, App } = await loadTestHarness();
+  const appHtml = renderToString(
+    React.createElement(
+      StaticRouter,
+      { location: '/' },
+      React.createElement(
+        ThemeProvider,
+        null,
+        React.createElement(
+          AuthProvider,
+          null,
+          React.createElement(ToastProvider, null, React.createElement(App))
+        )
+      )
+    )
+  );
+  assert.ok(appHtml.includes('Loading landing page'));
 });

@@ -57,18 +57,18 @@ export default function Login() {
       </div>
 
       {/* Seeded demo account hint (email only; password is never auto-filled) */}
-      <div className="mb-5 rounded-2xl border border-[var(--border-paper)] bg-[var(--bg-subtle)] px-4 py-3 text-xs text-[var(--ink-secondary)] flex items-start gap-2.5">
-        <Info className="h-4 w-4 text-[var(--brand-teal)] shrink-0 mt-0.5" aria-hidden="true" />
-        <div>
+      <div className="mb-5 rounded-2xl border border-[var(--border-paper)] bg-[var(--bg-subtle)] px-4 py-3 text-sm text-[var(--ink-secondary)] flex items-start gap-2.5">
+        <Info className="h-4 w-4 text-[var(--brand-teal)] shrink-0 mt-1" aria-hidden="true" />
+        <div className="min-w-0">
           <p className="font-semibold text-[var(--ink-primary)]">Try the demo account</p>
-          <p className="mt-0.5">
+          <p className="mt-0.5 break-words">
             Seeded demo email:{' '}
-            <code className="font-mono text-[var(--brand-teal)]">demo@docucheck.example</code>
+            <code className="font-mono text-[var(--brand-teal)] break-all">demo@docucheck.example</code>
           </p>
           <button
             type="button"
             onClick={() => setForm((prev) => ({ ...prev, email: 'demo@docucheck.example' }))}
-            className="mt-1.5 text-xs font-semibold text-[var(--brand-teal)] underline cursor-pointer"
+            className="mt-1 min-h-[44px] min-w-[44px] inline-flex items-center text-sm font-semibold text-[var(--brand-teal)] underline cursor-pointer"
           >
             Fill demo email
           </button>
@@ -88,7 +88,7 @@ export default function Login() {
         <div>
           <label
             htmlFor="email"
-            className="block text-xs font-semibold text-[var(--ink-secondary)] mb-1.5"
+            className="block text-sm font-semibold text-[var(--ink-secondary)] mb-1.5"
           >
             Email address
           </label>
@@ -108,7 +108,7 @@ export default function Login() {
         <div>
           <label
             htmlFor="password"
-            className="block text-xs font-semibold text-[var(--ink-secondary)] mb-1.5"
+            className="block text-sm font-semibold text-[var(--ink-secondary)] mb-1.5"
           >
             Password
           </label>
@@ -128,7 +128,7 @@ export default function Login() {
               type="button"
               onClick={() => setShowPassword((prev) => !prev)}
               aria-label={showPassword ? 'Hide password' : 'Show password'}
-              className="absolute right-1 top-1/2 -translate-y-1/2 min-h-[40px] min-w-[40px] flex items-center justify-center rounded-lg text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] cursor-pointer"
+              className="absolute right-0.5 top-1/2 -translate-y-1/2 min-h-[44px] min-w-[44px] flex items-center justify-center rounded-lg text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] cursor-pointer"
             >
               {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
             </button>
@@ -146,7 +146,7 @@ export default function Login() {
 
       <p className="mt-6 text-center text-sm text-[var(--ink-secondary)]">
         Don&apos;t have an account?{' '}
-        <Link to="/register" className="font-semibold text-[var(--brand-teal)] hover:underline">
+        <Link to="/register" className="touch-target-inline font-semibold text-[var(--brand-teal)] hover:underline">
           Create one
         </Link>
       </p>

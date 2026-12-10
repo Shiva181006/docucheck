@@ -11,10 +11,29 @@ import Register from './pages/Register';
 
 const Landing = lazy(() => import('./pages/Landing'));
 
-function RouteLoader() {
+function LandingSkeleton() {
   return (
-    <div className="min-h-screen flex items-center justify-center bg-[var(--bg-paper)]">
-      <div className="h-8 w-8 animate-spin rounded-full border-4 border-[var(--brand-teal)] border-t-transparent" />
+    <div aria-busy="true" aria-label="Loading landing page" className="min-h-dvh overflow-x-clip bg-[var(--bg-paper)]">
+      <div className="border-b border-[var(--border-paper)] h-16 px-4 sm:px-6 flex items-center justify-between max-w-6xl mx-auto">
+        <div className="h-8 w-36 rounded-xl bg-[var(--bg-subtle)] animate-pulse" />
+        <div className="hidden sm:flex gap-2">
+          <div className="h-9 w-20 rounded-xl bg-[var(--bg-subtle)] animate-pulse" />
+          <div className="h-9 w-28 rounded-xl bg-[var(--bg-subtle)] animate-pulse" />
+        </div>
+      </div>
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 py-16 grid lg:grid-cols-12 gap-10 items-center">
+        <div className="lg:col-span-6 space-y-5">
+          <div className="h-6 w-56 rounded-full bg-[var(--bg-subtle)] animate-pulse" />
+          <div className="h-12 w-full rounded-2xl bg-[var(--bg-subtle)] animate-pulse" />
+          <div className="h-12 w-4/5 rounded-2xl bg-[var(--bg-subtle)] animate-pulse" />
+          <div className="h-20 w-full rounded-xl bg-[var(--bg-subtle)] animate-pulse" />
+          <div className="flex gap-3 pt-2">
+            <div className="h-12 w-40 rounded-xl bg-[var(--bg-subtle)] animate-pulse" />
+            <div className="h-12 w-40 rounded-xl bg-[var(--bg-subtle)] animate-pulse" />
+          </div>
+        </div>
+        <div className="lg:col-span-6 h-80 rounded-3xl border border-[var(--border-paper)] bg-[var(--bg-card)] animate-pulse" />
+      </div>
     </div>
   );
 }
@@ -25,7 +44,7 @@ export default function App() {
       <Route
         path="/"
         element={
-          <Suspense fallback={<RouteLoader />}>
+          <Suspense fallback={<LandingSkeleton />}>
             <Landing />
           </Suspense>
         }

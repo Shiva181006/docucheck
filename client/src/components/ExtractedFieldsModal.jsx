@@ -67,24 +67,24 @@ export default function ExtractedFieldsModal({ document, label, onClose, onSaved
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/70 p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/70 modal-safe-backdrop"
       onClick={onClose}
     >
       <div
-        className="w-full max-w-2xl bg-[var(--bg-card)] text-[var(--ink-primary)] rounded-2xl border border-[var(--border-paper)] shadow-xl overflow-hidden flex flex-col max-h-[90vh]"
+        className="w-full max-w-2xl bg-[var(--bg-card)] text-[var(--ink-primary)] rounded-2xl border border-[var(--border-paper)] shadow-xl overflow-hidden flex flex-col modal-safe-panel"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="px-5 sm:px-6 py-4 border-b border-[var(--border-paper)] flex items-center justify-between gap-3">
-          <div>
-            <h2 className="font-display text-base font-bold">
+        <div className="px-5 sm:px-6 py-4 border-b border-[var(--border-paper)] flex flex-wrap items-start justify-between gap-3">
+          <div className="min-w-0 flex-1">
+            <h2 className="font-display text-base font-bold break-words">
               Review Extracted Details — {label}
             </h2>
-            <p className="text-xs text-[var(--ink-secondary)] mt-0.5">
+            <p className="text-sm sm:text-xs text-[var(--ink-secondary)] mt-0.5">
               Verify or correct each field below before running cross-document checks.
             </p>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 shrink-0">
             {confidencePercent !== null && (
               <span
                 className={`inline-flex items-center rounded-full px-2.5 py-1 text-xs font-semibold border ${
@@ -99,7 +99,7 @@ export default function ExtractedFieldsModal({ document, label, onClose, onSaved
             <button
               type="button"
               onClick={onClose}
-              className="min-h-[44px] rounded-xl border border-[var(--border-paper)] px-3.5 text-xs font-semibold text-[var(--ink-primary)] hover:bg-[var(--bg-subtle)] cursor-pointer"
+              className="min-h-[44px] min-w-[44px] rounded-xl border border-[var(--border-paper)] px-3.5 text-sm sm:text-xs font-semibold text-[var(--ink-primary)] hover:bg-[var(--bg-subtle)] cursor-pointer"
             >
               Close
             </button>
@@ -107,13 +107,13 @@ export default function ExtractedFieldsModal({ document, label, onClose, onSaved
         </div>
 
         <form onSubmit={handleSubmit} className="flex-1 overflow-y-auto px-5 sm:px-6 py-5 space-y-4">
-          <div className="rounded-xl border border-amber-300 dark:border-amber-800 bg-amber-50 dark:bg-amber-950/60 px-3.5 py-2.5 text-xs text-amber-900 dark:text-amber-200">
+          <div className="rounded-xl border border-amber-300 dark:border-amber-800 bg-amber-50 dark:bg-amber-950/60 px-3.5 py-2.5 text-sm sm:text-xs text-amber-900 dark:text-amber-200">
             Fields highlighted in <strong>yellow</strong> are empty (not found on the scan) or from
             a low-confidence read. Leave a field blank if it does not appear on this document.
           </div>
 
           {document.docType === 'aadhaar' && (
-            <div className="rounded-xl border border-[var(--border-paper)] bg-[var(--brand-teal-soft)] px-3.5 py-2.5 text-xs text-[var(--brand-teal)]">
+            <div className="rounded-xl border border-[var(--border-paper)] bg-[var(--brand-teal-soft)] px-3.5 py-2.5 text-sm sm:text-xs text-[var(--brand-teal)]">
               Privacy protection: Aadhaar numbers are masked to the last 4 digits (e.g.{' '}
               <code>XXXX XXXX 1234</code>) before saving.
             </div>
@@ -122,7 +122,7 @@ export default function ExtractedFieldsModal({ document, label, onClose, onSaved
           {error && (
             <div
               role="alert"
-              className="rounded-xl border border-red-300 dark:border-red-800 bg-[var(--stamp-red-soft)] px-3.5 py-2.5 text-xs text-[var(--stamp-red)]"
+              className="rounded-xl border border-red-300 dark:border-red-800 bg-[var(--stamp-red-soft)] px-3.5 py-2.5 text-sm text-[var(--stamp-red)]"
             >
               {error}
             </div>
@@ -142,12 +142,12 @@ export default function ExtractedFieldsModal({ document, label, onClose, onSaved
                   <div className="flex items-center justify-between mb-1">
                     <label
                       htmlFor={`field-${field.key}`}
-                      className="block text-xs font-semibold text-[var(--ink-secondary)]"
+                      className="block text-sm sm:text-xs font-semibold text-[var(--ink-secondary)]"
                     >
                       {field.label}
                     </label>
                     {highlightYellow && (
-                      <span className="text-[11px] font-semibold text-amber-700 dark:text-amber-400">
+                      <span className="text-xs sm:text-[11px] font-semibold text-amber-700 dark:text-amber-400">
                         {isEmpty ? 'Missing / null' : 'Low confidence'}
                       </span>
                     )}
@@ -190,14 +190,14 @@ export default function ExtractedFieldsModal({ document, label, onClose, onSaved
               type="button"
               onClick={onClose}
               disabled={saving}
-              className="min-h-[44px] rounded-xl border border-[var(--border-paper)] bg-[var(--bg-paper)] px-4 text-xs font-semibold text-[var(--ink-primary)] hover:border-[var(--brand-teal)] cursor-pointer"
+              className="min-h-[44px] rounded-xl border border-[var(--border-paper)] bg-[var(--bg-paper)] px-4 text-sm sm:text-xs font-semibold text-[var(--ink-primary)] hover:border-[var(--brand-teal)] cursor-pointer"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={saving}
-              className="min-h-[44px] rounded-xl bg-[var(--brand-teal)] px-4 text-xs font-semibold text-white dark:text-slate-950 shadow-sm hover:bg-[var(--brand-teal-hover)] disabled:opacity-60 cursor-pointer"
+              className="min-h-[44px] rounded-xl bg-[var(--brand-teal)] px-4 text-sm sm:text-xs font-semibold text-white dark:text-slate-950 shadow-sm hover:bg-[var(--brand-teal-hover)] disabled:opacity-60 cursor-pointer"
             >
               {saving ? 'Confirming...' : 'Confirm & Mark Verified'}
             </button>

@@ -79,7 +79,7 @@ export default function Navbar() {
 
       {mobileOpen && (
         <div className="sm:hidden border-t border-[var(--border-paper)] bg-[var(--bg-card)] px-4 py-3 space-y-2">
-          <div className="text-xs text-[var(--ink-secondary)]">
+          <div className="text-sm text-[var(--ink-secondary)]">
             Signed in as <strong className="text-[var(--ink-primary)]">{user?.name}</strong>
           </div>
           <nav aria-label="Mobile workspace navigation" className="flex flex-col gap-1">
@@ -111,7 +111,7 @@ export default function Navbar() {
               setMobileOpen(false);
               logout();
             }}
-            className="min-h-[44px] w-full rounded-xl border border-[var(--border-paper)] bg-[var(--bg-paper)] px-3 text-xs font-semibold text-[var(--ink-primary)] cursor-pointer"
+            className="min-h-[44px] w-full rounded-xl border border-[var(--border-paper)] bg-[var(--bg-paper)] px-3 text-sm font-semibold text-[var(--ink-primary)] cursor-pointer"
           >
             Sign out
           </button>

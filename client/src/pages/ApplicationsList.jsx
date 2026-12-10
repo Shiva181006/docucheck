@@ -60,7 +60,7 @@ export default function ApplicationsList() {
   };
 
   return (
-    <div className="min-h-screen bg-[var(--bg-paper)] text-[var(--ink-primary)]">
+    <div className="min-h-dvh overflow-x-clip bg-[var(--bg-paper)] text-[var(--ink-primary)]">
       <Navbar />
 
       <main className="max-w-6xl mx-auto px-4 sm:px-6 py-8">
@@ -134,7 +134,7 @@ export default function ApplicationsList() {
 
                   <h2 className="mt-3 font-display text-base font-bold line-clamp-2">{app.title}</h2>
 
-                  <p className="mt-2 text-xs text-[var(--ink-secondary)]">
+                  <p className="mt-2 text-sm sm:text-xs text-[var(--ink-secondary)]">
                     {app.documentCount || 0} of 7 documents uploaded &middot; Created{' '}
                     {new Date(app.createdAt).toLocaleDateString()}
                   </p>
@@ -143,7 +143,7 @@ export default function ApplicationsList() {
                 <div className="mt-5 pt-4 border-t border-[var(--border-paper)] flex items-center justify-between gap-2">
                   <Link
                     to={`/applications/${app.id}`}
-                    className="min-h-[44px] inline-flex items-center rounded-xl bg-[var(--brand-teal)] px-4 text-xs font-semibold text-white dark:text-slate-950 hover:bg-[var(--brand-teal-hover)] transition-colors"
+                    className="min-h-[44px] inline-flex items-center rounded-xl bg-[var(--brand-teal)] px-4 text-sm sm:text-xs font-semibold text-white dark:text-slate-950 hover:bg-[var(--brand-teal-hover)] transition-colors"
                   >
                     Open Workspace
                   </Link>
@@ -152,7 +152,7 @@ export default function ApplicationsList() {
                     type="button"
                     disabled={deletingId === app.id}
                     onClick={() => handleDelete(app.id, app.title)}
-                    className="min-h-[44px] rounded-xl border border-red-300 dark:border-red-800 bg-[var(--stamp-red-soft)] px-3.5 text-xs font-semibold text-[var(--stamp-red)] hover:opacity-90 disabled:opacity-50 cursor-pointer"
+                    className="min-h-[44px] rounded-xl border border-red-300 dark:border-red-800 bg-[var(--stamp-red-soft)] px-3.5 text-sm sm:text-xs font-semibold text-[var(--stamp-red)] hover:opacity-90 disabled:opacity-50 cursor-pointer"
                   >
                     {deletingId === app.id ? 'Deleting...' : 'Delete'}
                   </button>
