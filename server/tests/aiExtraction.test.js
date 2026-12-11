@@ -261,3 +261,102 @@ test('mapGeminiApiError returns clear model configuration message on 404 NOT_FOU
   assert.equal(err.statusCode, 502);
   assert.match(err.message, /GEMINI_MODEL/i);
 });
+
+test('automatically switches to fallback model on 429 limit and remembers cooldown for next call', async (t) => {
+  const prevModel = process.env.GEMINI_MODEL;
+  const prevFallbacks = process.env.GEMINI_FALLBACK_MODELS;
+  process.env.GEMINI_MODEL = 'gemini-primary-free';
+  process.env.GEMINI_FALLBACK_MODELS = 'gemini-backup-free-1,gemini-backup-free-2';
+  aiService.clearExtractionCache();
+  aiService.clearModelCooldowns();
+
+  t.after(() => {
+    process.env.GEMINI_MODEL = prevModel;
+    if (prevFallbacks === undefined) delete process.env.GEMINI_FALLBACK_MODELS;
+    else process.env.GEMINI_FALLBACK_MODELS = prevFallbacks;
+    aiService.clearModelCooldowns();
+  });
+
+  const calledModels = [];
+  t.mock.method(aiService, '_invokeModel', async ({ model }) => {
+    calledModels.push(model);
+    if (model === 'gemini-primary-free') {
+      const rateLimitErr = new Error('RESOURCE_EXHAUSTED: quota exceeded');
+      rateLimitErr.status = 429;
+      throw rateLimitErr;
+    }
+    return JSON.stringify({
+      fullName: 'Asha Devi',
+      dob: '2001-04-12',
+      fatherName: 'Mohan Lal',
+      motherName: null,
+      documentNumber: 'INC-2026-44',
+      issueDate: '2026-02-01',
+      address: 'Bhopal, MP',
+      issuingAuthority: 'Tehsildar',
+      confidence: 0.92,
+    });
+  });
+
+  const doc1 = Buffer.from('%PDF-1.4 sample-doc-1');
+  const res1 = await aiService.extractFields(doc1, 'application/pdf', 'income');
+  assert.equal(res1.extractedFields.fullName, 'Asha Devi');
+  assert.deepEqual(calledModels, ['gemini-primary-free', 'gemini-backup-free-1']);
+
+  // Second request should skip cooled-down primary directly to gemini-backup-free-1
+  const doc2 = Buffer.from('%PDF-1.4 sample-doc-2');
+  const res2 = await aiService.extractFields(doc2, 'application/pdf', 'income');
+  assert.equal(res2.extractedFields.fullName, 'Asha Devi');
+  assert.deepEqual(calledModels, [
+    'gemini-primary-free',
+    'gemini-backup-free-1',
+    'gemini-backup-free-1',
+  ]);
+});
+
+test('does not switch fallback models on invalid API key (401) and fails with 429 if all models are exhausted', async (t) => {
+  const prevModel = process.env.GEMINI_MODEL;
+  const prevFallbacks = process.env.GEMINI_FALLBACK_MODELS;
+  process.env.GEMINI_MODEL = 'gemini-primary-free';
+  process.env.GEMINI_FALLBACK_MODELS = 'gemini-backup-free-1';
+  aiService.clearExtractionCache();
+  aiService.clearModelCooldowns();
+
+  t.after(() => {
+    process.env.GEMINI_MODEL = prevModel;
+    if (prevFallbacks === undefined) delete process.env.GEMINI_FALLBACK_MODELS;
+    else process.env.GEMINI_FALLBACK_MODELS = prevFallbacks;
+    aiService.clearModelCooldowns();
+  });
+
+  const keyCalls = [];
+  const authSpy = t.mock.method(aiService, '_invokeModel', async ({ model }) => {
+    keyCalls.push(model);
+    const err = new Error('API_KEY_INVALID');
+    err.status = 401;
+    throw err;
+  });
+
+  await assert.rejects(
+    () => aiService.extractFields(Buffer.from('%PDF-1.4 auth-fail'), 'application/pdf', 'income'),
+    (err) => err.statusCode === 502 && /authentication failed/i.test(err.message)
+  );
+  assert.deepEqual(keyCalls, ['gemini-primary-free']);
+
+  authSpy.mock.restore();
+  aiService.clearModelCooldowns();
+
+  const quotaCalls = [];
+  t.mock.method(aiService, '_invokeModel', async ({ model }) => {
+    quotaCalls.push(model);
+    const err = new Error('429 RESOURCE_EXHAUSTED');
+    err.status = 429;
+    throw err;
+  });
+
+  await assert.rejects(
+    () => aiService.extractFields(Buffer.from('%PDF-1.4 all-exhausted'), 'application/pdf', 'income'),
+    (err) => err.statusCode === 429
+  );
+  assert.deepEqual(quotaCalls, ['gemini-primary-free', 'gemini-backup-free-1']);
+});

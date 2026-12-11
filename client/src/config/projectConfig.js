@@ -17,8 +17,8 @@ export const PROJECT_CONFIG = {
     email: 'demo@docucheck.example',
   },
   tests: {
-    // Verified by running `cd server; npm test` (53 passing) and `cd client; npm test` (9 passing)
-    serverTests: 53,
+    // Verified by running `cd server; npm test` (55 passing) and `cd client; npm test` (9 passing)
+    serverTests: 55,
     clientTests: 9,
   },
   measuredMetrics: {

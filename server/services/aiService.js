@@ -15,10 +15,20 @@ const {
 const NON_EXTRACTABLE_DOC_TYPES = new Set(['photo', 'signature']);
 const MAX_CACHE_ENTRIES = 200;
 const GEMINI_TIMEOUT_MS = 30000;
+const DEFAULT_FALLBACK_MODELS = [
+  'gemini-2.5-flash',
+  'gemini-2.5-flash-lite',
+  'gemini-3.5-flash-lite',
+  'gemini-2.0-flash',
+];
+const RATE_LIMIT_COOLDOWN_MS = 60 * 1000;
+const UNAVAILABLE_MODEL_COOLDOWN_MS = 15 * 60 * 1000;
 
 // In-memory caches to conserve free-tier Gemini quota
 const extractionCache = new Map();
 const explanationCache = new Map();
+// Tracks temporary cooldown timestamps (ms) per model after quota/availability failures
+const modelCooldownUntil = new Map();
 
 const COMMON_JSON_RULES = [
   'Return strictly valid JSON matching the requested schema and nothing else.',
@@ -220,11 +230,60 @@ function mapGeminiApiError(error) {
 }
 
 /**
- * Calls the Google GenAI SDK with optional inline document bytes and strict JSON mode.
- * Kept as a method on aiService so unit tests can mock it without network calls.
+ * Returns the ordered, deduplicated list of Gemini models to try:
+ * GEMINI_MODEL first, followed by comma-separated GEMINI_FALLBACK_MODELS
+ * (or built-in free-tier defaults when GEMINI_FALLBACK_MODELS is unset).
  */
-async function _callGemini({ buffer = null, mimeType = null, prompt, responseSchema }) {
-  const model = process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite';
+function getModelChain() {
+  const primary = (process.env.GEMINI_MODEL || 'gemini-2.5-flash').trim();
+  const rawFallbacks = process.env.GEMINI_FALLBACK_MODELS;
+  const fallbackList =
+    rawFallbacks !== undefined
+      ? rawFallbacks
+          .split(',')
+          .map((m) => m.trim())
+          .filter(Boolean)
+      : DEFAULT_FALLBACK_MODELS;
+
+  const seen = new Set();
+  const chain = [];
+  for (const candidate of [primary, ...fallbackList]) {
+    if (candidate && !seen.has(candidate)) {
+      seen.add(candidate);
+      chain.push(candidate);
+    }
+  }
+  return chain;
+}
+
+/**
+ * Checks whether a mapped Gemini error warrants trying the next fallback model
+ * (quota/rate limit exceeded, temporary capacity overload, or deprecated/missing model).
+ */
+function shouldSwitchModel(mappedError, rawError) {
+  const status = rawError?.status || rawError?.statusCode || rawError?.code;
+  const rawMessage = String(rawError?.message || '').toLowerCase();
+
+  if (mappedError?.statusCode === 429) return true;
+  if (mappedError?.statusCode === 502 && /GEMINI_MODEL|not found/i.test(mappedError.message)) {
+    return true;
+  }
+  if (
+    status === 503 ||
+    rawMessage.includes('unavailable') ||
+    rawMessage.includes('overloaded') ||
+    rawMessage.includes('resource_exhausted')
+  ) {
+    return true;
+  }
+  return false;
+}
+
+/**
+ * Low-level single-model SDK call. Exposed on aiService so unit tests can mock
+ * individual model responses/errors without hitting the live Gemini API.
+ */
+async function _invokeModel({ model, buffer = null, mimeType = null, prompt, responseSchema }) {
   const ai = getGenAIClient();
 
   const parts = [];
@@ -238,27 +297,75 @@ async function _callGemini({ buffer = null, mimeType = null, prompt, responseSch
   }
   parts.push({ text: prompt });
 
-  try {
-    const response = await ai.models.generateContent({
-      model,
-      contents: [
-        {
-          role: 'user',
-          parts,
-        },
-      ],
-      config: {
-        responseMimeType: 'application/json',
-        responseSchema: responseSchema || EXTRACTION_RESPONSE_SCHEMA,
-        temperature: 0,
-        abortSignal: AbortSignal.timeout(GEMINI_TIMEOUT_MS),
+  const response = await ai.models.generateContent({
+    model,
+    contents: [
+      {
+        role: 'user',
+        parts,
       },
-    });
+    ],
+    config: {
+      responseMimeType: 'application/json',
+      responseSchema: responseSchema || EXTRACTION_RESPONSE_SCHEMA,
+      temperature: 0,
+      abortSignal: AbortSignal.timeout(GEMINI_TIMEOUT_MS),
+    },
+  });
 
-    return response?.text || '';
-  } catch (error) {
-    throw mapGeminiApiError(error);
+  return response?.text || '';
+}
+
+/**
+ * Calls Gemini with automatic model failover when a free model's quota/rate limit
+ * is exceeded or the model is unavailable. Kept on aiService so existing tests mocking
+ * _callGemini continue to work seamlessly.
+ */
+async function _callGemini({ buffer = null, mimeType = null, prompt, responseSchema }) {
+  const chain = getModelChain();
+  const now = Date.now();
+
+  const activeCandidates = chain.filter((m) => (modelCooldownUntil.get(m) || 0) <= now);
+  // If every model is in cooldown, try the one whose cooldown expires earliest
+  const candidates =
+    activeCandidates.length > 0
+      ? activeCandidates
+      : [[...chain].sort((a, b) => (modelCooldownUntil.get(a) || 0) - (modelCooldownUntil.get(b) || 0))[0]];
+
+  let lastMappedError = null;
+
+  for (let idx = 0; idx < candidates.length; idx += 1) {
+    const model = candidates[idx];
+    try {
+      return await aiService._invokeModel({
+        model,
+        buffer,
+        mimeType,
+        prompt,
+        responseSchema,
+      });
+    } catch (error) {
+      const mapped = mapGeminiApiError(error);
+      lastMappedError = mapped;
+
+      if (!shouldSwitchModel(mapped, error)) {
+        throw mapped;
+      }
+
+      const cooldownMs =
+        mapped.statusCode === 502 ? UNAVAILABLE_MODEL_COOLDOWN_MS : RATE_LIMIT_COOLDOWN_MS;
+      modelCooldownUntil.set(model, Date.now() + cooldownMs);
+
+      const nextModel = candidates[idx + 1];
+      if (nextModel) {
+        console.warn(
+          `[AI] Model "${model}" hit limit/unavailability (HTTP ${mapped.statusCode}); switching to "${nextModel}".`
+        );
+      }
+    }
   }
+
+  throw lastMappedError || new AppError('AI service is temporarily unavailable.', 502);
 }
 
 function parseAndValidateAiJson(rawText) {
@@ -522,12 +629,19 @@ function clearExplanationCache() {
   explanationCache.clear();
 }
 
+function clearModelCooldowns() {
+  modelCooldownUntil.clear();
+}
+
 const aiService = {
   extractFields,
   explainIssue,
   clearExtractionCache,
   clearExplanationCache,
+  clearModelCooldowns,
+  getModelChain,
   mapGeminiApiError,
+  _invokeModel,
   _callGemini,
 };
 

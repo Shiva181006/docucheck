@@ -22,6 +22,7 @@ const envSchema = z.object({
     ),
   GEMINI_API_KEY: z.string().min(1, 'GEMINI_API_KEY is required in .env'),
   GEMINI_MODEL: z.string().min(1, 'GEMINI_MODEL is required in .env'),
+  GEMINI_FALLBACK_MODELS: z.string().optional(),
   RETENTION_HOURS: z.coerce
     .number()
     .positive('RETENTION_HOURS must be a positive number')
