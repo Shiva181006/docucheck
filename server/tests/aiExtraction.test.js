@@ -360,3 +360,102 @@ test('does not switch fallback models on invalid API key (401) and fails with 42
   );
   assert.deepEqual(quotaCalls, ['gemini-primary-free', 'gemini-backup-free-1']);
 });
+
+test('retries earliest-expiring string candidate when all models are in cooldown and switches on 503 unavailable', async (t) => {
+  const prevModel = process.env.GEMINI_MODEL;
+  const prevFallbacks = process.env.GEMINI_FALLBACK_MODELS;
+  process.env.GEMINI_MODEL = 'gemini-primary-free';
+  process.env.GEMINI_FALLBACK_MODELS = 'gemini-backup-free-1';
+  aiService.clearExtractionCache();
+  aiService.clearModelCooldowns();
+
+  t.after(() => {
+    process.env.GEMINI_MODEL = prevModel;
+    if (prevFallbacks === undefined) delete process.env.GEMINI_FALLBACK_MODELS;
+    else process.env.GEMINI_FALLBACK_MODELS = prevFallbacks;
+    aiService.clearModelCooldowns();
+  });
+
+  // 1. Primary 503 unavailable -> switches cleanly to backup with string candidate
+  const unavailableCalls = [];
+  const unavailSpy = t.mock.method(aiService, '_invokeModel', async ({ model }) => {
+    assert.equal(typeof model, 'string');
+    unavailableCalls.push(model);
+    if (model === 'gemini-primary-free') {
+      const err = new Error('Model temporarily unavailable');
+      err.status = 503;
+      throw err;
+    }
+    return JSON.stringify({
+      fullName: 'Kiran Rao',
+      dob: '2000-01-10',
+      fatherName: 'Mahesh Rao',
+      motherName: null,
+      documentNumber: 'INC-503-01',
+      issueDate: '2026-03-01',
+      address: 'Pune, MH',
+      issuingAuthority: 'Tehsildar',
+      confidence: 0.9,
+    });
+  });
+
+  const unavailRes = await aiService.extractFields(
+    Buffer.from('%PDF-1.4 unavailable-switch'),
+    'application/pdf',
+    'income'
+  );
+  assert.equal(unavailRes.extractedFields.fullName, 'Kiran Rao');
+  assert.deepEqual(unavailableCalls, ['gemini-primary-free', 'gemini-backup-free-1']);
+
+  unavailSpy.mock.restore();
+  aiService.clearExtractionCache();
+  aiService.clearModelCooldowns();
+
+  // 2. Force both models into cooldown (primary expires earlier than backup)
+  let phase = 'exhaust';
+  const cooldownCalls = [];
+  t.mock.method(aiService, '_invokeModel', async ({ model }) => {
+    assert.equal(typeof model, 'string');
+    assert.equal(Array.isArray(model), false);
+    cooldownCalls.push(model);
+
+    if (phase === 'exhaust') {
+      if (model === 'gemini-primary-free') {
+        // Slight delay before backup fails so backup gets a strictly later cooldown expiry
+        await new Promise((r) => setTimeout(r, 20));
+      }
+      const err = new Error('429 RESOURCE_EXHAUSTED');
+      err.status = 429;
+      throw err;
+    }
+
+    return JSON.stringify({
+      fullName: 'Meera Nair',
+      dob: '2002-07-19',
+      fatherName: 'Gopal Nair',
+      motherName: null,
+      documentNumber: 'INC-CD-02',
+      issueDate: '2026-05-10',
+      address: 'Kochi, KL',
+      issuingAuthority: 'Village Officer',
+      confidence: 0.95,
+    });
+  });
+
+  await assert.rejects(
+    () => aiService.extractFields(Buffer.from('%PDF-1.4 cd-exhaust'), 'application/pdf', 'income'),
+    (err) => err.statusCode === 429
+  );
+  assert.deepEqual(cooldownCalls, ['gemini-primary-free', 'gemini-backup-free-1']);
+
+  // Now both are in cooldown; next call must retry the earliest-expiring string model (gemini-primary-free)
+  phase = 'recover';
+  cooldownCalls.length = 0;
+  const recoverRes = await aiService.extractFields(
+    Buffer.from('%PDF-1.4 cd-recover'),
+    'application/pdf',
+    'income'
+  );
+  assert.equal(recoverRes.extractedFields.fullName, 'Meera Nair');
+  assert.deepEqual(cooldownCalls, ['gemini-primary-free']);
+});

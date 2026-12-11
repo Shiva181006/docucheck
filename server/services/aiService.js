@@ -326,11 +326,17 @@ async function _callGemini({ buffer = null, mimeType = null, prompt, responseSch
   const now = Date.now();
 
   const activeCandidates = chain.filter((m) => (modelCooldownUntil.get(m) || 0) <= now);
-  // If every model is in cooldown, try the one whose cooldown expires earliest
-  const candidates =
+  // If every model is in cooldown, pick the single model whose cooldown expires earliest
+  const earliestCooldownModel = [...chain].sort(
+    (a, b) => (modelCooldownUntil.get(a) || 0) - (modelCooldownUntil.get(b) || 0)
+  )[0];
+  const rawCandidates =
     activeCandidates.length > 0
       ? activeCandidates
-      : [[...chain].sort((a, b) => (modelCooldownUntil.get(a) || 0) - (modelCooldownUntil.get(b) || 0))[0]];
+      : earliestCooldownModel
+        ? [earliestCooldownModel]
+        : [];
+  const candidates = rawCandidates.filter((m) => typeof m === 'string' && m.length > 0);
 
   let lastMappedError = null;
 
@@ -352,8 +358,8 @@ async function _callGemini({ buffer = null, mimeType = null, prompt, responseSch
         throw mapped;
       }
 
-      const cooldownMs =
-        mapped.statusCode === 502 ? UNAVAILABLE_MODEL_COOLDOWN_MS : RATE_LIMIT_COOLDOWN_MS;
+      const isMissingModel = /GEMINI_MODEL|not found/i.test(mapped.message);
+      const cooldownMs = isMissingModel ? UNAVAILABLE_MODEL_COOLDOWN_MS : RATE_LIMIT_COOLDOWN_MS;
       modelCooldownUntil.set(model, Date.now() + cooldownMs);
 
       const nextModel = candidates[idx + 1];
