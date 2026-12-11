@@ -6,13 +6,13 @@
  * and replace `measuredMetrics.extractionAccuracy` once you benchmark on N fake docs.
  */
 export const PROJECT_CONFIG = {
-  authorName: '[Your Name]',
+  authorName: 'Shiva Kasaudhan',
   links: {
     github: 'https://github.com/Shiva181006/docucheck',
     architecture: 'https://github.com/Shiva181006/docucheck#system-architecture',
     liveDemo: 'https://docucheck-rosy.vercel.app',
-    linkedin: 'https://linkedin.com/in/your-handle',
-    portfolio: 'https://your-portfolio.example.com',
+    linkedin: 'https://www.linkedin.com/in/shiva-kasaudhan-153858241/',
+    portfolio: 'https://shiva-portfolio-pi-nine.vercel.app/',
   },
   demoAccount: {
     email: 'demo@docucheck.example',

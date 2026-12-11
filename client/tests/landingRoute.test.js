@@ -124,7 +124,7 @@ test('renders Phase 8B recruiter showcase, preview tabs, slider, and marquee', a
   assert.ok(normalizedHtml.includes('56 server tests + 9 client tests'));
   assert.ok(normalizedHtml.includes('View source on GitHub'));
   assert.ok(normalizedHtml.includes('Try the live demo'));
-  assert.ok(normalizedHtml.includes('Built by [Your Name]'));
+  assert.ok(normalizedHtml.includes('Built by Shiva Kasaudhan'));
 });
 
 test('App route suspense fallback and PROJECT_CONFIG remain consistent', async () => {
