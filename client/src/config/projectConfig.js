@@ -8,8 +8,9 @@
 export const PROJECT_CONFIG = {
   authorName: '[Your Name]',
   links: {
-    github: 'https://github.com/your-username/docucheck',
-    architecture: 'https://github.com/your-username/docucheck#architecture-diagram',
+    github: 'https://github.com/Shiva181006/docucheck',
+    architecture: 'https://github.com/Shiva181006/docucheck#system-architecture',
+    liveDemo: 'https://docucheck-rosy.vercel.app',
     linkedin: 'https://linkedin.com/in/your-handle',
     portfolio: 'https://your-portfolio.example.com',
   },
@@ -17,8 +18,8 @@ export const PROJECT_CONFIG = {
     email: 'demo@docucheck.example',
   },
   tests: {
-    // Verified by running `cd server; npm test` (55 passing) and `cd client; npm test` (9 passing)
-    serverTests: 55,
+    // Verified by running `cd server; npm test` (56 passing) and `cd client; npm test` (9 passing)
+    serverTests: 56,
     clientTests: 9,
   },
   measuredMetrics: {

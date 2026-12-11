@@ -16,6 +16,13 @@ DocuCheck addresses these problems through a combination of AI-powered document 
 
 **The goal:** Help users identify potential issues before submitting their applications.
 
+### Live Deployment
+
+- **Frontend (Vercel):** https://docucheck-rosy.vercel.app
+- **Backend API:** Hosted on Render
+- **Database:** MongoDB Atlas
+- **Important:** Use generated **dummy/sample documents only** when testing the live deployment.
+
 ## Key Features
 
 ### 1. Application Workspaces
@@ -321,6 +328,7 @@ Security and data minimization are important parts of DocuCheck's architecture.
 ## Known Limitations
 
 - In-memory extraction and explanation caches reset when the backend restarts.
+- Encrypted files stored in `server/storage/` on ephemeral container disks (such as free-tier Render) are cleared on restarts or redeploys; object storage (such as S3 or Cloudflare R2) is recommended for persistent multi-instance deployments.
 - Photo and signature dimensions are configurable examples, not universal government portal requirements.
 - The default example specifications must be checked against the target portal's current guidelines.
 - Affidavit generation currently supports English using standard PDF fonts.
